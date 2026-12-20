@@ -752,7 +752,10 @@ function renderSessions() {
 }
 
 // ---------- actions ----------
+var VIEWS = ['player', 'surahs', 'reciters', 'range', 'repeat', 'sessions', 'sleep'];
+
 function openView(name) {
+  if (VIEWS.indexOf(name) >= 0) store('view.v1', name);
   ['player', 'surahs', 'reciters', 'range', 'repeat', 'sessions', 'sleep'].forEach(function (v) {
     var n = $('q-view-' + v);
     if (n) n.className = 'q-view' + (v === name ? ' active' : '');
@@ -865,6 +868,7 @@ function open() {
   var root = $('root');
   if (!root) return;
   unlock();
+  store('open.v1', true);
   pageClosed = false;
   root.classList.add('quran-open');
   $('quran-page').setAttribute('aria-hidden', 'false');
@@ -876,6 +880,7 @@ function close() {
   var root = $('root');
   if (!root) return;
   savePos();
+  store('open.v1', false);
   pageClosed = true;
   hideStatus();
   root.classList.remove('quran-open');
@@ -1028,6 +1033,14 @@ function init() {
   }).then(function () { renderPlayer(); }).catch(function () { showStatus(t('dataErr'), true); });
 }
 
+function restoreOnLoad() {
+  if (read('open.v1') !== true) return;
+  var v = read('view.v1');
+  var saved = VIEWS.indexOf(v) >= 0 ? v : 'player';
+  open();
+  if (saved !== 'player') openView(saved);
+}
+
 function bindEntry() {
   var b = $('btn-quran');
   if (b) b.addEventListener('click', open);
@@ -1035,8 +1048,9 @@ function bindEntry() {
     if (e.key === 'Escape' && $('root') && $('root').classList.contains('quran-open')) close();
   });
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindEntry);
-else bindEntry();
+function boot() { bindEntry(); restoreOnLoad(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
 
 window.MisbahaQuran = { open: open, close: close, state: S };
 })();
