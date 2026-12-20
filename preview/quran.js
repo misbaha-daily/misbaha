@@ -913,6 +913,7 @@ function open() {
   if (!root) return;
   unlock();
   store('open.v1', true);
+  document.body.classList.add('q-open-lock');
   pageClosed = false;
   root.classList.add('quran-open');
   $('quran-page').setAttribute('aria-hidden', 'false');
@@ -925,6 +926,7 @@ function close() {
   if (!root) return;
   savePos();
   store('open.v1', false);
+  document.body.classList.remove('q-open-lock');
   pageClosed = true;
   hideStatus();
   root.classList.remove('quran-open');
@@ -1080,6 +1082,16 @@ function init() {
 }
 
 function restoreOnLoad() {
+  // فتح جديد (زيارة أو جلسة جديدة) يبدأ من صفحة نظيفة.
+  // التحديث داخل نفس الجلسة فقط يرجع لنفس الشاشة.
+  var fresh = false;
+  try { fresh = !sessionStorage.getItem('qn.session.v1'); } catch (e) {}
+  if (fresh) {
+    try { sessionStorage.setItem('qn.session.v1', '1'); } catch (e) {}
+    store('open.v1', false);
+    store('view.v1', 'player');
+    return;
+  }
   if (read('open.v1') !== true) return;
   var v = read('view.v1');
   var saved = VIEWS.indexOf(v) >= 0 ? v : 'player';
