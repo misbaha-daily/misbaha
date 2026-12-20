@@ -202,7 +202,7 @@
   function boot() {
     build();
     addSettingsRow();
-  watchClose();
+    watchClose();
     setInterval(tick, 20000);
     tick();
   }
