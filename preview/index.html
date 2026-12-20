@@ -53,7 +53,7 @@ window.__tgReady = (function () {
 })();
 </script>
 <link rel="stylesheet" href="../fonts/fonts.css?v=3">
-<link rel="stylesheet" href="./quran.css?v=17">
+<link rel="stylesheet" href="./quran.css?v=18">
 <style>
 html, body { margin: 0; min-height: 100%; }
 body { background: #081820; }
@@ -552,6 +552,22 @@ body.theme-light { background: #f4ecd7; }
     .counter-wrap { margin: 8px 0 6px; }
     .targets { margin-top: 6px; }
 }
+.custom-add { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; }
+.custom-add input { flex: 1; min-width: 0; background: var(--bg); color: var(--cream); border: 1px solid rgba(201,162,75,.45); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px; min-height: 44px; box-sizing: border-box; }
+.custom-add input[type=number] { flex: 0 0 84px; }
+.custom-add button { flex: 0 0 auto; background: linear-gradient(135deg, var(--gold-hi), var(--gold)); color: #201a0b; border: 0; border-radius: 12px; padding: 0 16px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.lr-section { border-top: 1px dashed rgba(201,162,75,.35); margin-top: 14px; padding-top: 12px; }
+.lr-section h3 { font-family: Amiri, serif; font-size: 19px; color: var(--gold-hi); margin: 0 0 6px; }
+.lr-section h4 { font-size: 14px; color: var(--gold-hi); margin: 14px 0 6px; }
+.lr-note { font-size: 12.5px; line-height: 1.8; color: var(--cream-dim); margin: 0 0 8px; }
+.lr-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.lr-name { flex: 1; font-size: 14px; color: var(--cream); }
+.lr-time { flex: 0 0 112px; background: var(--bg); color: var(--cream); border: 1px solid rgba(201,162,75,.45); border-radius: 12px; padding: 9px 8px; font: inherit; font-size: 15px; min-height: 42px; box-sizing: border-box; }
+.lr-toggle { flex: 0 0 auto; min-height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(201,162,75,.45); background: transparent; color: var(--cream-dim); font: inherit; font-size: 13px; cursor: pointer; }
+.lr-toggle.on { background: linear-gradient(135deg, var(--gold-hi), var(--gold)); color: #201a0b; border-color: var(--gold); font-weight: 700; }
+.lr-perm { width: 100%; margin-top: 10px; min-height: 42px; border-radius: 12px; border: 1px solid rgba(201,162,75,.45); background: rgba(201,162,75,.1); color: var(--cream); font: inherit; font-size: 14px; cursor: pointer; }
+.lr-toast { position: fixed; left: 50%; transform: translateX(-50%) translateY(20px); bottom: calc(90px + env(safe-area-inset-bottom,0px)); z-index: 70; max-width: 88vw; padding: 11px 15px; border-radius: 14px; background: #0e2029; border: 1px solid rgba(201,162,75,.6); color: var(--cream); font-size: 14px; line-height: 1.7; box-shadow: 0 10px 30px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+.lr-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 /* noscript */
 .noscript-box { position: fixed; inset: 0; background: #081820; color: #f3ead3; padding: 40px 24px; font-family: system-ui, sans-serif; line-height: 1.8; z-index: 99; overflow: auto; }
 /* small screens: keep header comfortable with 5 buttons */
@@ -1480,17 +1496,19 @@ window.__tgReady.then(function () { (function () {
         $('targets').appendChild(b);
     });
 
-    // dhikr sheet, grouped by category
-    var lastCat = -1;
-    ADHKAR.forEach(function (d, i) {
-        if (d.cat !== lastCat) {
-            lastCat = d.cat;
-            var h = document.createElement('div');
-            h.className = 'cat-head';
-            h.setAttribute('data-cat', d.cat);
-            h.textContent = CATS[d.cat][lang];
-            $('dhikr-list').appendChild(h);
-        }
+    // ---- أذكار المستخدم (محفوظة على هذا الجهاز فقط) ----
+    var CUSTOM_KEY = 'misbaha.custom.v1';
+    function loadCustom() {
+        try { var a = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.ar; }) : []; } catch (e) { return []; }
+    }
+    function saveCustom(list) { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(list)); } catch (e) {} }
+    var CUSTOM = loadCustom();
+    CATS.push({ ar: 'أذكاري', en: 'My dhikr' });
+    CUSTOM.forEach(function (c) {
+        ADHKAR.push({ ar: c.ar, cat: 5, name: 'My dhikr', meaning: '', src: '', srcAr: '', custom: true, count: c.count || 0 });
+    });
+
+    function makeDhikrButton(d, i) {
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'dhikr-item';
@@ -1506,12 +1524,76 @@ window.__tgReady.then(function () { (function () {
         b.appendChild(srcEl2);
         b.addEventListener('click', function () {
             if (ready && state.count > 0) logSession(state.dhikr, state.count);
-            update({ dhikr: i, count: 0, round: 1 });
+            var patch = { dhikr: i, count: 0, round: 1 };
+            if (d.custom && d.count > 0) patch.target = d.count;
+            update(patch);
             rootEl.classList.remove('sheet-open');
             buzz('tap');
         });
-        $('dhikr-list').appendChild(b);
+        return b;
+    }
+
+    // dhikr sheet, grouped by category
+    var lastCat = -1;
+    ADHKAR.forEach(function (d, i) {
+        if (d.cat !== lastCat) {
+            lastCat = d.cat;
+            var h = document.createElement('div');
+            h.className = 'cat-head';
+            h.setAttribute('data-cat', d.cat);
+            h.textContent = CATS[d.cat][lang];
+            $('dhikr-list').appendChild(h);
+        }
+        $('dhikr-list').appendChild(makeDhikrButton(d, i));
     });
+    // ---- إضافة ذكر مخصّص ----
+    (function () {
+        var wrap = document.createElement('div');
+        wrap.className = 'custom-add';
+        var txt = document.createElement('input');
+        txt.type = 'text';
+        txt.id = 'custom-dhikr-text';
+        txt.placeholder = 'اكتب الذكر';
+        txt.setAttribute('aria-label', 'نص الذكر');
+        var num = document.createElement('input');
+        num.type = 'number';
+        num.id = 'custom-dhikr-count';
+        num.min = '1';
+        num.inputMode = 'numeric';
+        num.placeholder = 'العدد';
+        num.setAttribute('aria-label', 'عدد الذكر');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'custom-dhikr-add';
+        btn.textContent = 'إضافة';
+        wrap.append(txt, num, btn);
+        $('dhikr-list').appendChild(wrap);
+
+        btn.addEventListener('click', function () {
+            var ar = (txt.value || '').trim();
+            if (!ar) { txt.focus(); return; }
+            var n = parseInt(num.value, 10);
+            if (!(n > 0)) n = 0;
+            var list = loadCustom();
+            list.push({ ar: ar, count: n });
+            saveCustom(list);
+            var idx = ADHKAR.length;
+            ADHKAR.push({ ar: ar, cat: 5, name: 'My dhikr', meaning: '', src: '', srcAr: '', custom: true, count: n });
+            var head = document.querySelector('#dhikr-list .cat-head[data-cat="5"]');
+            if (!head) {
+                head = document.createElement('div');
+                head.className = 'cat-head';
+                head.setAttribute('data-cat', '5');
+                head.textContent = CATS[5][lang];
+                $('dhikr-list').insertBefore(head, wrap);
+            }
+            var el = makeDhikrButton(ADHKAR[idx], idx);
+            $('dhikr-list').insertBefore(el, wrap);
+            txt.value = ''; num.value = '';
+            buzz('tap');
+        });
+    })();
+
     $('btn-dhikr').addEventListener('click', function () { rootEl.classList.add('sheet-open'); });
     $('sheet-backdrop').addEventListener('click', function () { rootEl.classList.remove('sheet-open'); });
 
@@ -1593,14 +1675,17 @@ window.__tgReady.then(function () { (function () {
         <button type="button" class="rc-no" id="reset-confirm-no">إلغاء</button>
     </div>
 <script>window.MISBAHA_ASSETS="../";</script>
-<script src="./quran.js?v=17" defer></script>
-<script src="./quran-offline.js?v=7" defer></script>
+<script src="./quran.js?v=18" defer></script>
+<script src="./quran-offline.js?v=8" defer></script>
 <script>
 // reminders.js reads window.Telegram once at load, so it must wait for __tgReady.
 window.__tgReady.then(function () {
     var r = document.createElement('script');
     r.src = './reminders.js?v=2';
     document.body.appendChild(r);
+    var lr = document.createElement('script');
+    lr.src = './local-reminders.js?v=1';
+    document.body.appendChild(lr);
 });
 </script>
 <noscript><div class="noscript-box">مِسْبَحَة - مسبحة إلكترونية لعدّ التسبيح والاستغفار والأذكار. يحتاج الموقع إلى تفعيل JavaScript.<br><br>Misbaha is an online tasbih and dhikr counter in Arabic and English. It needs JavaScript enabled to work.</div></noscript>
