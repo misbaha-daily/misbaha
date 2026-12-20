@@ -102,7 +102,7 @@ var S = {
   cur: 1, ayahDone: 0, groupDone: 0, playingMs: 0, playing: false, stopAtEnd: false
 };
 var chapters = [], reciters = [], verses = {}, audio = {}, pendingSeek = null, lastPosSave = 0;
-var wakeSentinel = null, wakeWanted = false, cachedUrls = {}, swReady = null, hidden = false, lastMetaKey = '', rangeFrom = 1, rangeTo = 1;
+var wakeSentinel = null, wakeWanted = false, cachedUrls = {}, swReady = null, hidden = false, lastMetaKey = '', rangeFrom = 1, rangeTo = 1, openStrip = null;
 var el = null, ready = false, unlocked = false, lastBoundary = '', ticker = null;
 var data = { chapters: null, reciters: null, verses: null, audio: null };
 
@@ -590,25 +590,39 @@ function renderReciters() {
 
 function buildRangeUI() {
   var view = $('q-view-range');
-  if (!view || $('q-from-strip')) return;
+  if (!view || view.querySelector('.q-rangefields')) return;
   var old = view.querySelector('.q-range');
   if (old) old.style.display = 'none';
-  var wrap = mk('div', 'q-strips');
-  function row(labelKey, id) {
-    var head = mk('div', 'q-range-head');
-    head.appendChild(mk('span', null, t(labelKey)));
-    var val = mk('b', null, '1');
-    val.id = id + '-label';
-    head.appendChild(val);
-    wrap.appendChild(head);
-    var strip = mk('div', 'q-strip');
-    strip.id = id + '-strip';
-    wrap.appendChild(strip);
-  }
-  row('from', 'q-from');
-  row('to', 'q-to');
-  var hint = $('q-range-count');
-  view.insertBefore(wrap, hint || view.querySelector('.q-actions'));
+  var anchor = $('q-range-count') || view.querySelector('.q-actions');
+  var fields = mk('div', 'q-rangefields');
+  ['from', 'to'].forEach(function (key) {
+    var f = mk('button', 'q-field');
+    f.type = 'button';
+    f.id = 'q-' + key + '-field';
+    f.appendChild(mk('span', 'q-field-k', t(key)));
+    var v = mk('b', 'q-field-v', '1');
+    v.id = 'q-' + key + '-label';
+    f.appendChild(v);
+    f.appendChild(mk('span', 'q-field-caret', '\u25be'));
+    f.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openStrip = openStrip === key ? null : key;
+      renderRange();
+    });
+    fields.appendChild(f);
+  });
+  view.insertBefore(fields, anchor);
+  var wrap = mk('div', 'q-stripwrap');
+  wrap.id = 'q-strip-wrap';
+  wrap.hidden = true;
+  ['from', 'to'].forEach(function (key) {
+    var st = mk('div', 'q-strip');
+    st.id = 'q-' + key + '-strip';
+    st.hidden = true;
+    wrap.appendChild(st);
+  });
+  wrap.addEventListener('click', function (e) { e.stopPropagation(); });
+  view.insertBefore(wrap, anchor);
 }
 
 function scrollToChip(strip, chip) {
@@ -627,9 +641,18 @@ function renderRange() {
   if (rangeTo > count) rangeTo = count;
   if (rangeFrom > count) rangeFrom = count;
 
+  var wrap = $('q-strip-wrap');
+  if (wrap) wrap.hidden = !openStrip;
+  ['from', 'to'].forEach(function (key) {
+    var f = $('q-' + key + '-field');
+    if (f) f.classList.toggle('active', openStrip === key);
+  });
+
   var fs = $('q-from-strip'), ts = $('q-to-strip');
-  if (fs) {
-    fs.replaceChildren();
+  if (fs) { fs.replaceChildren(); fs.hidden = openStrip !== 'from'; }
+  if (ts) { ts.replaceChildren(); ts.hidden = openStrip !== 'to'; }
+
+  if (openStrip === 'from' && fs) {
     for (var i = 1; i <= count; i++) {
       var b = mk('button', 'q-num-chip' + (i === rangeFrom ? ' sel' : '') + (i >= rangeFrom && i <= rangeTo ? ' inrange' : ''), String(i));
       b.type = 'button';
@@ -637,6 +660,7 @@ function renderRange() {
         b.addEventListener('click', function () {
           rangeFrom = n;
           if (rangeTo < rangeFrom) rangeTo = rangeFrom;
+          openStrip = null;
           renderRange();
         });
       })(i);
@@ -644,13 +668,16 @@ function renderRange() {
     }
     requestAnimationFrame(function () { scrollToChip(fs, fs.children[rangeFrom - 1]); });
   }
-  if (ts) {
-    ts.replaceChildren();
+  if (openStrip === 'to' && ts) {
     for (var j = rangeFrom; j <= count; j++) {
       var c = mk('button', 'q-num-chip' + (j === rangeTo ? ' sel' : '') + (j <= rangeTo ? ' inrange' : ''), String(j));
       c.type = 'button';
       (function (n) {
-        c.addEventListener('click', function () { rangeTo = n; renderRange(); });
+        c.addEventListener('click', function () {
+          rangeTo = n;
+          openStrip = null;
+          renderRange();
+        });
       })(j);
       ts.appendChild(c);
     }
@@ -731,6 +758,7 @@ function openView(name) {
     if (n) n.className = 'q-view' + (v === name ? ' active' : '');
   });
   var body = $('q-body'); if (body) body.scrollTop = 0;
+  if (name !== 'range' && openStrip) { openStrip = null; renderRange(); }
   hideStatus();
 }
 
@@ -913,6 +941,12 @@ function init() {
   $('q-open-surahs').addEventListener('click', function () { openView('surahs'); });
   $('q-open-reciter').addEventListener('click', function () { openView('reciters'); });
   $('q-open-range').addEventListener('click', function () { openView('range'); });
+  document.addEventListener('click', function (e) {
+    if (!openStrip) return;
+    if (e.target && e.target.closest && e.target.closest('.q-rangefields, #q-strip-wrap')) return;
+    openStrip = null;
+    renderRange();
+  });
   $('q-open-repeat').addEventListener('click', function () { openView('repeat'); });
   $('q-open-sessions').addEventListener('click', function () { openView('sessions'); });
   $('q-open-sleep').addEventListener('click', function () { openView('sleep'); });
