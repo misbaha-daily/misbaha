@@ -891,6 +891,8 @@ function close() {
 function init() {
   window.__quranInit = true;
   loadState();
+  rangeFrom = S.from || 1;
+  rangeTo = S.to || S.from || 1;
   ensureEl();
   setSessionHandlers();
 
