@@ -178,7 +178,11 @@
       '.qo-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 9px;border-radius:99px;border:1px solid rgba(201,162,75,.35);color:#b9c6c9}',
       '.qo-pill i{width:7px;height:7px;border-radius:50%;background:#6fcf97;display:inline-block}',
       '.qo-pill.off i{background:#e0705f}',
-      '.qo-empty{font-size:13px;color:#b9c6c9;padding:14px 0}'
+      '.qo-empty{font-size:13px;color:#b9c6c9;padding:14px 0}',
+      '.qo-mini{flex:0 0 auto;width:32px;height:32px;margin-inline-start:8px;border-radius:10px;border:1px solid rgba(201,162,75,.3);background:rgba(201,162,75,.07);display:inline-flex;align-items:center;justify-content:center;color:#c9a24b;cursor:pointer}',
+      '.qo-mini svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+      '.qo-mini.on{border-color:rgba(201,162,75,.85);background:rgba(201,162,75,.18);color:#f0d78c}',
+      '.qo-row .qo-state{font-size:11.5px;color:#f0d78c;margin-inline-start:6px}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -213,19 +217,25 @@
   }
 
   /* ----- شاشة التحميل ----- */
-  function openDownload() {
-    var info = currentInfo();
+  function openDownload(chapterId) {
+    var base = currentInfo();
     buildSheet();
     body.replaceChildren();
     title.textContent = 'تحميل للاستماع دون إنترنت';
     openSheet();
-    if (!info) { body.appendChild(mk('p', 'qo-note', 'اختر سورة أولاً من شاشة السور.')); return; }
-
+    if (!base) { body.appendChild(mk('p', 'qo-note', 'اختر سورة أولاً من شاشة السور.')); return; }
+    var q = window.MisbahaQuran;
+    var info = base;
+    if (chapterId && q && q.surahInfo && chapterId !== base.chapter) {
+      var si = q.surahInfo(chapterId);
+      info = { chapter: chapterId, reciter: base.reciter, chapterAr: si.ar, chapterEn: si.en,
+               ayahCount: si.count, reciterName: base.reciterName, audioUrl: null };
+    }
     var url = info.audioUrl;
     var nameRow = mk('div', 'qo-row');
     var nm = mk('div', 'qo-name');
     nm.appendChild(mk('b', null, 'سورة ' + info.chapterAr));
-    nm.appendChild(mk('span', 'qo-sub', 'القارئ: ' + info.reciterName + ' · ' + info.ayahCount + ' آية'));
+    nm.appendChild(mk('span', 'qo-sub', 'القارئ: ' + info.reciterName + ' · ' + info.ayahCount + (info.ayahCount === 1 ? ' آية' : ' آيات')));
     nameRow.appendChild(nm);
     body.appendChild(nameRow);
 
@@ -247,12 +257,38 @@
     var size = null, busy = false, job = null;
 
     idbGet(keyOf(info.reciter, info.chapter)).then(function (rec) {
-      if (rec) {
-        sizeLine.textContent = 'محفوظة على جهازك · ' + fmtSize(rec.size);
-        startBtn.textContent = 'إعادة التحميل';
-        warn.hidden = false;
-        warn.textContent = 'هذه السورة محفوظة بالفعل، وتعمل دون إنترنت.';
-      }
+      if (!rec) return;
+      sizeLine.textContent = 'محفوظة على جهازك · ' + fmtSize(rec.size);
+      startBtn.textContent = 'إعادة التحميل';
+      warn.hidden = false;
+      warn.textContent = 'هذه السورة محفوظة بالفعل، وتعمل دون إنترنت.';
+      var extra = mk('div', 'qo-btns');
+      var playNowBtn = mk('button', 'qo-btn', 'تشغيل الآن');
+      playNowBtn.type = 'button';
+      playNowBtn.addEventListener('click', function () {
+        closeSheet();
+        if (window.MisbahaQuran && window.MisbahaQuran.playDownloaded) {
+          window.MisbahaQuran.playDownloaded(info.reciter, info.chapter);
+        }
+      });
+      var delBtn = mk('button', 'qo-btn', 'حذف من الجهاز');
+      delBtn.type = 'button';
+      delBtn.addEventListener('click', function () {
+        idbDel(rec.key).then(function () {
+          dropUrl(rec.key);
+          markRows();
+          closeSheet();
+          if (window.MisbahaQuran && window.MisbahaQuran.open) {
+            var pill = document.createElement('div');
+            pill.className = 'qo-note';
+            pill.textContent = 'حُذفت سورة ' + info.chapterAr + ' من الجهاز.';
+            document.body.appendChild(pill);
+            setTimeout(function () { pill.remove(); }, 2500);
+          }
+        });
+      });
+      extra.appendChild(playNowBtn); extra.appendChild(delBtn);
+      body.insertBefore(extra, btnRow);
     });
 
     function setSize(n) {
@@ -275,16 +311,30 @@
       warn.textContent = msgs.join(' ');
     }
 
+    function withUrl(fn) {
+      if (url) { fn(url); return; }
+      if (!q || !q.audioFor) { fn(null); return; }
+      sizeLine.textContent = 'جاري جلب بيانات السورة…';
+      q.audioFor(info.reciter, info.chapter).then(function (rec) {
+        url = (rec && rec.url) || null;
+        fn(url);
+      }).catch(function () { fn(null); });
+    }
+
     if (!online()) {
       sizeLine.textContent = '';
       warn.hidden = false;
       warn.textContent = 'لا يوجد اتصال بالإنترنت الآن، لا يمكن التحميل.';
       startBtn.disabled = true;
-    } else if (url) {
-      remoteSize(url).then(setSize);
     } else {
-      sizeLine.textContent = 'اختر سورة وقارئاً أولاً.';
-      startBtn.disabled = true;
+      withUrl(function (u) {
+        if (!u) {
+          sizeLine.textContent = 'تعذّر جلب رابط التلاوة. تحقّق من الاتصال.';
+          startBtn.disabled = true;
+          return;
+        }
+        remoteSize(u).then(setSize);
+      });
     }
 
     startBtn.addEventListener('click', function () {
@@ -311,6 +361,7 @@
         warn.textContent = 'تم الحفظ. تعمل هذه السورة الآن دون إنترنت.';
         cancelBtn.hidden = true;
         startBtn.hidden = true;
+        markRows();
       }).catch(function (err) {
         busy = false;
         cancelBtn.hidden = true;
@@ -441,9 +492,70 @@
     more.appendChild(dl); more.appendChild(mg);
   }
 
+  var ICON_DL = '<svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>';
+  var ICON_OK = '<svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg>';
+
+  function currentReciter() {
+    var q = window.MisbahaQuran;
+    return q && q.state ? q.state.reciter : null;
+  }
+
+  function markRows() {
+    var list = $('q-surah-list');
+    var rec = currentReciter();
+    if (!list || rec == null) return;
+    idbAll().then(function (recs) {
+      var mine = {};
+      recs.forEach(function (r) { if (r.reciter === rec) mine[r.chapter] = r; });
+      Array.prototype.forEach.call(list.querySelectorAll('.q-row[data-chapter]'), function (row) {
+        var ch = +row.dataset.chapter;
+        var mini = row.querySelector('.qo-mini');
+        if (!mini) {
+          mini = mk('span', 'qo-mini');
+          mini.setAttribute('role', 'button');
+          mini.tabIndex = 0;
+          mini.addEventListener('click', function (ev) {
+            ev.preventDefault(); ev.stopPropagation();
+            openDownload(ch);
+          });
+          mini.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); openDownload(ch); }
+          });
+          row.appendChild(mini);
+        }
+        var has = !!mine[ch];
+        mini.className = 'qo-mini' + (has ? ' on' : '');
+        mini.innerHTML = has ? ICON_OK : ICON_DL;
+        mini.setAttribute('aria-label', has ? 'محفوظة على الجهاز' : 'تحميل السورة');
+        mini.title = has ? 'محفوظة على الجهاز' : 'تحميل للاستماع دون إنترنت';
+        var state = row.querySelector('.qo-state');
+        if (has && !state) {
+          var sub = row.querySelector('.q-row-sub');
+          if (sub) { var sp = mk('span', 'qo-state', ' · محفوظة'); sub.appendChild(sp); }
+        } else if (!has && state) state.remove();
+      });
+    }).catch(function () {});
+  }
+
+  function watchSurahList() {
+    var list = $('q-surah-list');
+    if (!list || list.__qoWatched) return;
+    list.__qoWatched = true;
+    var obs = new MutationObserver(function () { markRows(); });
+    obs.observe(list, { childList: true });
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('#q-open-surahs, #q-back-reciters, #q-back-surahs')) {
+        setTimeout(markRows, 120);
+      }
+    }, true);
+  }
+
   function boot() {
     installConnPill();
     installButtons();
+    watchSurahList();
+    setTimeout(markRows, 800);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./quran-sw.js', { scope: './' }).catch(function () {});
     }
