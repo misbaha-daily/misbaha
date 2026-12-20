@@ -379,7 +379,11 @@
         } else {
           pct.textContent = '';
           warn.hidden = false;
-          warn.textContent = 'تعذّر التحميل. تحقّق من الاتصال وحاول مرة أخرى.';
+          if (err && (err.name === 'QuotaExceededError' || /quota/i.test(err.message || '') || /QuotaExceeded/i.test(String(err.name)))) {
+            warn.textContent = 'مساحة التخزين على الجهاز ممتلئة، فلم يُحفظ الملف. احذف بعض السور من «القرآن المحمّل» أو وفّر مساحة ثم أعد المحاولة.';
+          } else {
+            warn.textContent = 'تعذّر التحميل. تحقّق من الاتصال وحاول مرة أخرى.';
+          }
         }
       });
     });
@@ -395,6 +399,7 @@
     title.textContent = 'القرآن المحمّل';
     openSheet();
     body.appendChild(mk('p', 'qo-note', 'هذه السور محفوظة على جهازك وتعمل دون إنترنت. أي سورة غير مذكورة هنا تحتاج اتصالاً.'));
+    body.appendChild(mk('p', 'qo-note', 'تنبيه: متصفح سفاري على آيفون يمسح بيانات المواقع بعد 7 أيام استخدام بلا تفاعل مع الموقع، وقد تُحذف السور المحمّلة. إذا أضفت الموقع إلى الشاشة الرئيسية فبياناته محفوظة ولا تنطبق عليها هذه المدة. ولن يُحذف أي ملف من طرفنا دون علمك.'));
     var list = mk('div');
     body.appendChild(list);
     var totalLine = mk('p', 'qo-note', '');
