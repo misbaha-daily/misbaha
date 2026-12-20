@@ -32,7 +32,7 @@ var QS = {
     saveSession: 'احفظ الجلسة', sessionName: 'اسم الجلسة', save: 'حفظ', del: 'حذف',
     playSession: 'تشغيل', editSession: 'تعديل', noSessions: 'لا جلسات محفوظة بعد', sleepStart: 'ابدأ وضع النوم', sleepNoTimer: 'بلا وقت',
     loading: 'جارٍ التحميل…', loadErr: 'تعذّر تحميل الصوت. تحقق من الاتصال وحاول مرة أخرى.',
-    retry: 'إعادة المحاولة', retrying: 'جارٍ إعادة المحاولة…', dataErr: 'تعذّر تحميل بيانات السورة.', credit: 'النص والتلاوات من Quran Foundation',
+    retry: 'إعادة المحاولة', retrying: 'جارٍ إعادة المحاولة…', offlineSurah: 'لا يوجد اتصال: هذه السورة تحتاج إنترنت. السور المحمّلة تعمل بدون إنترنت.', dataErr: 'تعذّر تحميل بيانات السورة.', credit: 'النص والتلاوات من Quran Foundation',
     pass: 'الجولة', of: 'من', ayahRep: 'تكرار الآية', rep: 'التكرار', repInf: 'تكرار لا نهائي', left: 'المتبقي', finished: 'تم',
     pickSurah: 'اختر السورة', pickReciter: 'اختر القارئ', rangeTitle: 'نطاق الآيات',
     repeatTitle: 'إعداد التكرار والإيقاف', stopTitle: 'الإيقاف التلقائي', now: 'الآن',
@@ -265,14 +265,45 @@ function loadTrack(then) {
       el.dataset.track = tag;
       el.dataset.srcAt = String(Date.now());
       el.preload = 'auto';
-      el.src = data.audio.url;
-      try { el.load(); } catch (e) {}
+      applyTrackSrc(r, ch, data.audio.url);
     }
     ready = true; hideStatus(); renderPlayer();
     if (then) then();
   }).catch(function () {
-    ready = false; showStatus(t('dataErr'), true); renderPlayer();
+    ready = false;
+    if (navigator.onLine === false) showStatus(t('offlineSurah'), true);
+    else showStatus(t('dataErr'), true);
+    showRetry(true);
+    renderPlayer();
   });
+}
+
+function applyTrackSrc(r, ch, url) {
+  function set(u) { try { el.src = u; el.load(); } catch (e) {} }
+  var off = window.MisbahaOffline;
+  if (off && off.resolve) {
+    off.resolve(r, ch).then(function (local) { set(local || url); }).catch(function () { set(url); });
+  } else set(url);
+}
+
+function playDownloaded(reciter, chapter) {
+  var c = chapterInfo(chapter);
+  S.reciter = reciter; S.chapter = chapter; S.from = 1; S.to = c.count || 1;
+  S.cur = 1; S.ayahDone = 0; S.groupDone = 0; S.playingMs = 0; lastBoundary = '';
+  ready = false; pendingSeek = null; saveState();
+  open();
+  renderSurahs(''); renderRange(); renderPlayer(); openView('player');
+  loadTrack(playWhenReady);
+}
+
+function info() {
+  var ch = chapterInfo(S.chapter), r = reciterInfo(S.reciter);
+  return {
+    chapter: S.chapter, reciter: S.reciter,
+    chapterAr: ch.ar, chapterEn: ch.en, ayahCount: ch.count || 0,
+    reciterName: reciterLabel(r),
+    audioUrl: (data.audio && data.audio.url) || null
+  };
 }
 
 function playNow() {
@@ -1060,5 +1091,5 @@ function boot() { bindEntry(); restoreOnLoad(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
 
-window.MisbahaQuran = { open: open, close: close, state: S };
+window.MisbahaQuran = { open: open, close: close, state: S, info: info, playDownloaded: playDownloaded };
 })();
