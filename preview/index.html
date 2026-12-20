@@ -53,7 +53,7 @@ window.__tgReady = (function () {
 })();
 </script>
 <link rel="stylesheet" href="../fonts/fonts.css?v=3">
-<link rel="stylesheet" href="./quran.css?v=8">
+<link rel="stylesheet" href="./quran.css?v=9">
 <style>
 html, body { margin: 0; min-height: 100%; }
 body { background: #081820; }
@@ -567,8 +567,8 @@ body.theme-light { background: #f4ecd7; }
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M12 3v13" /><path d="m7 8 5-5 5 5" /></svg>
                 </button>
                 <button class="icon-btn lang-btn" id="btn-lang" aria-label="English">EN</button>
-                <button class="icon-btn" id="btn-settings" aria-label="الإعدادات" data-i18n-aria="settings">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8" /><circle cx="16" cy="8" r="2.2" /><circle cx="9" cy="16" r="2.2" /></svg>
+                <button class="icon-btn" id="btn-settings" aria-label="الصوت" data-i18n-aria="sound">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19z" /><path d="M15.5 9.2a4 4 0 0 1 0 5.6" /><path d="M18.4 6.6a8 8 0 0 1 0 10.8" /></svg>
                 </button>
                 <button class="icon-btn" id="btn-info" aria-label="عن التطبيق" data-i18n-aria="about">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="7.8" r="0.6" fill="currentColor" /></svg>
@@ -764,14 +764,16 @@ body.theme-light { background: #f4ecd7; }
                 <button type="button" class="icon-btn" id="q-next" aria-label="التالي">›</button>
               </div>
               <div class="q-status" id="q-status" role="status" aria-live="polite"></div>
-              <div class="q-actions"><button type="button" class="dhikr-switch" id="q-stop-now">توقف عند نهاية الآية الحالية</button></div>
-              <div class="q-actions">
+              <div class="q-actions" id="q-actions-primary">
                 <button type="button" class="dhikr-switch" id="q-open-surahs">السور</button>
-                <button type="button" class="dhikr-switch" id="q-open-reciter">القارئ</button>
                 <button type="button" class="dhikr-switch" id="q-open-range">الآيات</button>
+                <button type="button" class="dhikr-switch" id="q-open-reciter">القارئ</button>
                 <button type="button" class="dhikr-switch" id="q-open-repeat">التكرار</button>
-                <button type="button" class="dhikr-switch" id="q-open-sessions">جلسات الاستماع</button>
                 <button type="button" class="dhikr-switch" id="q-open-sleep">قبل النوم</button>
+              </div>
+              <div class="q-more" id="q-more">
+                <button type="button" class="dhikr-switch" id="q-open-sessions">جلسات الاستماع</button>
+                <button type="button" class="dhikr-switch" id="q-stop-now">توقف عند نهاية الآية الحالية</button>
               </div>
               <div class="q-credit" id="q-credit">النص والتلاوات من Quran Foundation</div>
             </div>
@@ -1055,7 +1057,7 @@ window.__tgReady.then(function () { (function () {
     // ---- i18n: Arabic / English, saved on this device only ----
     var STR = {
         ar: {
-            myLog: 'سجلّي', share: 'مشاركة', settings: 'الإعدادات', about: 'عن مِسْبَحَة', close: 'إغلاق',
+            myLog: 'سجلّي', share: 'مشاركة', sound: 'الصوت', settings: 'الإعدادات', about: 'عن مِسْبَحَة', close: 'إغلاق',
             changeDhikr: 'تغيير الذِّكر', chooseDhikr: 'اختر الذِّكر', tapToCount: 'المس للعدّ',
             roundGoal: 'الجولة ', goalSep: ' · الهدف ', noCount: 'بلا عدد', noCountRound: 'ذِكرٌ بلا عدد',
             remaining: 'المتبقي ', undo: 'تراجع', resetHold: 'تصفير (اضغط مطوّلًا)',
@@ -1581,7 +1583,7 @@ window.__tgReady.then(function () { (function () {
         <button type="button" class="rc-no" id="reset-confirm-no">إلغاء</button>
     </div>
 <script>window.MISBAHA_ASSETS="../";</script>
-<script src="./quran.js?v=8" defer></script>
+<script src="./quran.js?v=9" defer></script>
 <script>
 // reminders.js reads window.Telegram once at load, so it must wait for __tgReady.
 window.__tgReady.then(function () {
