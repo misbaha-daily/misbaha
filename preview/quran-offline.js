@@ -179,10 +179,13 @@
       '.qo-pill i{width:7px;height:7px;border-radius:50%;background:#6fcf97;display:inline-block}',
       '.qo-pill.off i{background:#e0705f}',
       '.qo-empty{font-size:13px;color:#b9c6c9;padding:14px 0}',
-      '.qo-mini{flex:0 0 auto;width:32px;height:32px;margin-inline-start:8px;border-radius:10px;border:1px solid rgba(201,162,75,.3);background:rgba(201,162,75,.07);display:inline-flex;align-items:center;justify-content:center;color:#c9a24b;cursor:pointer}',
-      '.qo-mini svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
-      '.qo-mini.on{border-color:rgba(201,162,75,.85);background:rgba(201,162,75,.18);color:#f0d78c}',
-      '.qo-row .qo-state{font-size:11.5px;color:#f0d78c;margin-inline-start:6px}'
+      '.qo-acts{flex:0 0 auto;display:flex;align-items:center;gap:6px;margin-inline-start:8px}',
+      '.qo-act{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;padding:0 9px;border-radius:10px;border:1px solid rgba(201,162,75,.34);background:rgba(201,162,75,.07);color:#e8dcc0;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}',
+      '.qo-act svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+      '.qo-act.listen{background:linear-gradient(135deg,#f0d78c,#c9a24b);color:#201a0b;border-color:#c9a24b;font-weight:700}',
+      '.qo-act.on{border-color:rgba(201,162,75,.9);background:rgba(201,162,75,.2);color:#f0d78c}',
+      '.qo-row .qo-state{font-size:11px;color:#f0d78c;margin-inline-start:5px}',
+      '@media (max-width:360px){.qo-act{padding:0 7px;font-size:11px;gap:3px}.qo-acts{gap:5px;margin-inline-start:5px}}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -492,8 +495,9 @@
     more.appendChild(dl); more.appendChild(mg);
   }
 
-  var ICON_DL = '<svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>';
+  var ICON_DL = '<svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
   var ICON_OK = '<svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg>';
+  var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>';
 
   function currentReciter() {
     var q = window.MisbahaQuran;
@@ -509,30 +513,34 @@
       recs.forEach(function (r) { if (r.reciter === rec) mine[r.chapter] = r; });
       Array.prototype.forEach.call(list.querySelectorAll('.q-row[data-chapter]'), function (row) {
         var ch = +row.dataset.chapter;
-        var mini = row.querySelector('.qo-mini');
-        if (!mini) {
-          mini = mk('span', 'qo-mini');
-          mini.setAttribute('role', 'button');
-          mini.tabIndex = 0;
-          mini.addEventListener('click', function (ev) {
+        var acts = row.querySelector('.qo-acts');
+        if (!acts) {
+          acts = mk('div', 'qo-acts');
+          var dlBtn = mk('button', 'qo-act');
+          dlBtn.type = 'button';
+          dlBtn.dataset.act = 'dl';
+          dlBtn.addEventListener('click', function (ev) {
             ev.preventDefault(); ev.stopPropagation();
             openDownload(ch);
           });
-          mini.addEventListener('keydown', function (ev) {
-            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); openDownload(ch); }
+          var lsBtn = mk('button', 'qo-act listen');
+          lsBtn.type = 'button';
+          lsBtn.innerHTML = ICON_PLAY + '<span>استماع</span>';
+          lsBtn.setAttribute('aria-label', 'استماع لسورة ' + (row.dataset.name || ch));
+          lsBtn.addEventListener('click', function (ev) {
+            ev.preventDefault(); ev.stopPropagation();
+            if (window.MisbahaQuran && window.MisbahaQuran.listen) window.MisbahaQuran.listen(ch);
           });
-          row.appendChild(mini);
+          acts.appendChild(dlBtn);
+          acts.appendChild(lsBtn);
+          row.appendChild(acts);
         }
+        var dl = acts.querySelector('[data-act="dl"]');
         var has = !!mine[ch];
-        mini.className = 'qo-mini' + (has ? ' on' : '');
-        mini.innerHTML = has ? ICON_OK : ICON_DL;
-        mini.setAttribute('aria-label', has ? 'محفوظة على الجهاز' : 'تحميل السورة');
-        mini.title = has ? 'محفوظة على الجهاز' : 'تحميل للاستماع دون إنترنت';
-        var state = row.querySelector('.qo-state');
-        if (has && !state) {
-          var sub = row.querySelector('.q-row-sub');
-          if (sub) { var sp = mk('span', 'qo-state', ' · محفوظة'); sub.appendChild(sp); }
-        } else if (!has && state) state.remove();
+        dl.className = 'qo-act' + (has ? ' on' : '');
+        dl.innerHTML = has ? (ICON_OK + '<span>محفوظة</span>') : (ICON_DL + '<span>تحميل</span>');
+        dl.setAttribute('aria-label', has ? ('سورة ' + (row.dataset.name || ch) + ' محفوظة على الجهاز') : ('تحميل سورة ' + (row.dataset.name || ch)));
+        dl.title = has ? 'محفوظة على الجهاز' : 'تحميل للاستماع دون إنترنت';
       });
     }).catch(function () {});
   }
