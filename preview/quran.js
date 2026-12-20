@@ -22,7 +22,7 @@ var RECITERS_FALLBACK = [
 var QS = {
   ar: {
     title: 'القرآن الكريم', listen: 'استماع', surahs: 'السور', reciter: 'القارئ',
-    ayat: 'الآيات', repeat: 'التكرار', sessions: 'الجلسات', sleep: 'قبل النوم',
+    ayat: 'الآيات', repeat: 'التكرار', sessions: 'جلسات الاستماع', sleep: 'قبل النوم',
     search: 'ابحث باسم السورة', ayah: 'آية', ayahs: 'آيات', from: 'من', to: 'إلى',
     wholeSurah: 'السورة كاملة', apply: 'تطبيق', play: 'تشغيل', pause: 'إيقاف مؤقت',
     repeatGroup: 'تكرار المجموعة', repeatAyah: 'تكرار كل آية', times: 'مرة', custom: 'مخصص',
