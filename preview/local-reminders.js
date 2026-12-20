@@ -53,7 +53,7 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(t.__h);
-    t.__h = setTimeout(function () { t.classList.remove('show'); }, 5000);
+    t.__h = setTimeout(function () { t.classList.remove('show'); }, 7000);
   }
   function notify(title, body) {
     try {
