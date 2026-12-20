@@ -599,8 +599,9 @@ function renderSurahs(filter) {
   chapters.forEach(function (c) {
     var name = ar ? c.ar : c.en;
     if (q && name.toLowerCase().indexOf(q) < 0 && String(c.id).indexOf(q) < 0 && (c.en || '').toLowerCase().indexOf(q) < 0) return;
-    var row = mk('button', 'q-row' + (c.id === S.chapter ? ' sel' : ''));
-    row.type = 'button';
+    var row = mk('div', 'q-row' + (c.id === S.chapter ? ' sel' : ''));
+    row.setAttribute('role', 'button');
+    row.tabIndex = 0;
     row.dataset.chapter = String(c.id);
     row.dataset.count = String(c.count || 0);
     row.dataset.name = name;
@@ -610,6 +611,9 @@ function renderSurahs(filter) {
     mid.appendChild(mk('span', 'q-row-sub', c.count + ' ' + t('ayahs')));
     row.appendChild(mid);
     row.addEventListener('click', function () { pickSurah(c.id); });
+    row.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickSurah(c.id); }
+    });
     list.appendChild(row);
   });
   if (!list.children.length) list.appendChild(mk('div', 'q-empty', t('search')));
@@ -1097,6 +1101,7 @@ else boot();
 window.MisbahaQuran = {
   open: open, close: close, state: S, info: info, playDownloaded: playDownloaded,
   audioFor: function (r, ch) { return loadAudio(r, ch); },
+  listen: function (id) { pickSurah(id); },
   surahInfo: function (id) { var c = chapterInfo(id); return { id: id, ar: c.ar, en: c.en, count: c.count || 0 }; }
 };
 })();
