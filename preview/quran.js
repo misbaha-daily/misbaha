@@ -1082,16 +1082,8 @@ function init() {
 }
 
 function restoreOnLoad() {
-  // فتح جديد (زيارة أو جلسة جديدة) يبدأ من صفحة نظيفة.
-  // التحديث داخل نفس الجلسة فقط يرجع لنفس الشاشة.
-  var fresh = false;
-  try { fresh = !sessionStorage.getItem('qn.session.v1'); } catch (e) {}
-  if (fresh) {
-    try { sessionStorage.setItem('qn.session.v1', '1'); } catch (e) {}
-    store('open.v1', false);
-    store('view.v1', 'player');
-    return;
-  }
+  // الموضع محفوظ على هذا الجهاز فقط: يرجعه لمكان ما وقف، حتى بعد إغلاق الموقع.
+  // الزائر الجديد ليس عنده أي حالة محفوظة، فيبدأ من صفحة نظيفة.
   if (read('open.v1') !== true) return;
   var v = read('view.v1');
   var saved = VIEWS.indexOf(v) >= 0 ? v : 'player';
