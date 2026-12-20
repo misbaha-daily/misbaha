@@ -601,6 +601,9 @@ function renderSurahs(filter) {
     if (q && name.toLowerCase().indexOf(q) < 0 && String(c.id).indexOf(q) < 0 && (c.en || '').toLowerCase().indexOf(q) < 0) return;
     var row = mk('button', 'q-row' + (c.id === S.chapter ? ' sel' : ''));
     row.type = 'button';
+    row.dataset.chapter = String(c.id);
+    row.dataset.count = String(c.count || 0);
+    row.dataset.name = name;
     row.appendChild(mk('span', 'q-num', String(c.id)));
     var mid = mk('span', 'q-row-main');
     mid.appendChild(mk('span', 'q-row-title', name));
@@ -1091,5 +1094,9 @@ function boot() { bindEntry(); restoreOnLoad(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
 
-window.MisbahaQuran = { open: open, close: close, state: S, info: info, playDownloaded: playDownloaded };
+window.MisbahaQuran = {
+  open: open, close: close, state: S, info: info, playDownloaded: playDownloaded,
+  audioFor: function (r, ch) { return loadAudio(r, ch); },
+  surahInfo: function (id) { var c = chapterInfo(id); return { id: id, ar: c.ar, en: c.en, count: c.count || 0 }; }
+};
 })();
