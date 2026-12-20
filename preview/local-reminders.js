@@ -128,7 +128,7 @@
     var sec = el('section', 'lr-section');
     sec.id = 'lr-section';
     sec.appendChild(el('h3', null, 'تذكيرات على هذا الجهاز'));
-    sec.appendChild(el('p', 'lr-note', 'تضبط الوقت بنفسك، وتتحفظ على جهازك فقط. تعمل والموقع مفتوح أو مثبَّت على الشاشة الرئيسية، وما تُرسل لأي مكان.'));
+    sec.appendChild(el('p', 'lr-note', 'تضبط الوقت بنفسك، ويُحفظ على جهازك فقط. وأنت فاتح الموقع يظهر التذكير داخل الصفحة أو كتنبيه من المتصفح. والموقع مسكّر، وصول التذكير غير مضمون.'));
     PRAYERS.forEach(function (p) { sec.appendChild(row(p, 'p', d)); });
     sec.appendChild(el('h4', null, 'الجمعة'));
     FRIDAY.forEach(function (f) { sec.appendChild(row(f, 'f', d)); });
@@ -156,6 +156,26 @@
     root.classList.add('reminder-open');
     var sheet = $('reminder-sheet');
     if (sheet) sheet.setAttribute('aria-hidden', 'false');
+    var h = $('reminder-heading');
+    if (h) { if (!h.dataset.orig) h.dataset.orig = h.textContent; h.textContent = 'تذكيرات الصلاة والجمعة'; }
+    var sub = sheet && sheet.querySelector('.reminder-title + p');
+    if (sub && !/lr-note/.test(sub.className)) { sub.dataset.orig = sub.textContent; sub.style.display = 'none'; }
+  }
+
+  function restoreTitle() {
+    var h = $('reminder-heading');
+    if (h && h.dataset.orig) h.textContent = h.dataset.orig;
+    var sheet = $('reminder-sheet');
+    var sub = sheet && sheet.querySelector('.reminder-title + p');
+    if (sub && sub.dataset.orig && sub.style.display === 'none') { sub.style.display = ''; }
+  }
+
+  function watchClose() {
+    var root = $('root');
+    if (!root || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      if (!root.classList.contains('reminder-open')) restoreTitle();
+    }).observe(root, { attributes: true, attributeFilter: ['class'] });
   }
 
   function addSettingsRow() {
@@ -182,6 +202,7 @@
   function boot() {
     build();
     addSettingsRow();
+  watchClose();
     setInterval(tick, 20000);
     tick();
   }
