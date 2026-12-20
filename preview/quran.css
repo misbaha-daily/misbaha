@@ -56,6 +56,9 @@
     box-shadow: 0 6px 22px rgba(201, 162, 75, .35);
 }
 .q-play:active { transform: scale(.95); }
+.q-more { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.q-more .dhikr-switch { margin-top: 0; padding: 7px 13px; min-height: 34px; font-size: 12px; background: transparent; border-color: rgba(201, 162, 75, .26); color: var(--cream-dim); }
+.q-more .dhikr-switch.on { border-color: var(--gold); color: var(--gold-hi); }
 .q-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
 .q-actions .dhikr-switch { margin-top: 0; padding: 8px 15px; min-height: 40px; font-size: 13px; }
 .q-status { text-align: center; font-size: 13px; color: var(--cream-dim); min-height: 18px; margin-top: 8px; opacity: 0; transition: opacity .2s; }
