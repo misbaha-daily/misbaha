@@ -33,7 +33,7 @@ var QS = {
     playSession: 'تشغيل', editSession: 'تعديل', noSessions: 'لا جلسات محفوظة بعد', sleepStart: 'ابدأ وضع النوم', sleepNoTimer: 'بلا وقت',
     loading: 'جارٍ التحميل…', loadErr: 'تعذّر تحميل الصوت. تحقق من الاتصال وحاول مرة أخرى.',
     retry: 'إعادة المحاولة', retrying: 'جارٍ إعادة المحاولة…', dataErr: 'تعذّر تحميل بيانات السورة.', credit: 'النص والتلاوات من Quran Foundation',
-    pass: 'الجولة', of: 'من', ayahRep: 'تكرار الآية', left: 'المتبقي', finished: 'تم',
+    pass: 'الجولة', of: 'من', ayahRep: 'تكرار الآية', rep: 'التكرار', repInf: 'تكرار لا نهائي', left: 'المتبقي', finished: 'تم',
     pickSurah: 'اختر السورة', pickReciter: 'اختر القارئ', rangeTitle: 'نطاق الآيات',
     repeatTitle: 'إعداد التكرار والإيقاف', stopTitle: 'الإيقاف التلقائي', now: 'الآن',
     sleepNote: 'اضغط تشغيل، واقفل الشاشة. سيتوقف الصوت بعد اكتمال العدد المحدد.',
@@ -54,7 +54,7 @@ var QS = {
     playSession: 'Play', editSession: 'Edit', noSessions: 'No saved sessions yet', sleepStart: 'Start sleep mode', sleepNoTimer: 'No timer',
     loading: 'Loading…', loadErr: 'Could not load the audio. Check your connection and try again.',
     retry: 'Try again', retrying: 'Retrying…', dataErr: 'Could not load the surah data.', credit: 'Text and recitations from Quran Foundation',
-    pass: 'Pass', of: 'of', ayahRep: 'Verse repeat', left: 'Left', finished: 'Done',
+    pass: 'Pass', of: 'of', ayahRep: 'Verse repeat', rep: 'Repeat', repInf: 'Repeat endlessly', left: 'Left', finished: 'Done',
     pickSurah: 'Choose a surah', pickReciter: 'Choose a reciter', rangeTitle: 'Verse range',
     repeatTitle: 'Repeat and stop', stopTitle: 'Auto stop', now: 'Now',
     sleepNote: 'Press play and lock the screen. Playback stops when the count is complete.',
@@ -518,16 +518,22 @@ function renderPlayer() {
   var ch = chapterInfo(S.chapter), r = reciterInfo(S.reciter);
   var ar = lang() === 'ar';
   $('q-surah-name').textContent = (ar ? 'سورة ' : 'Surah ') + (ar ? ch.ar : ch.en);
-  $('q-reciter-name').textContent = reciterLabel(r);
+  $('q-reciter-name').textContent = (ar ? 'القارئ: ' : 'Reciter: ') + reciterLabel(r);
   var map = verses[S.chapter] || {};
   $('q-ayah-text').textContent = map[S.cur] || t('noVerse');
-  var info;
-  if (S.repeat === 0) info = t('pass') + ' ' + (S.groupDone + 1) + ' · ∞ · ' + t('verseOf') + ' ' + S.cur;
-  else if (S.mode === 'ayah') info = t('ayahRep') + ' ' + S.ayahDone + ' / ' + S.repeat + ' · ' + t('verseOf') + ' ' + S.cur;
-  else info = t('pass') + ' ' + Math.min(S.groupDone + 1, S.repeat) + ' ' + t('of') + ' ' + S.repeat
-    + ' · ' + t('verseOf') + ' ' + S.cur
-    + ' · ' + t('left') + ' ' + Math.max(0, S.repeat - S.groupDone - 1);
-  $('q-rep-info').textContent = info;
+  var rangeLen = Math.max(1, S.to - S.from + 1);
+  var bits = [];
+  if (S.repeat === 0) {
+    bits.push(t('repInf'));
+  } else if (S.mode === 'ayah') {
+    bits.push(t('ayahRep') + ' ' + Math.min(S.ayahDone + 1, S.repeat) + ' ' + t('of') + ' ' + S.repeat);
+    bits.push(t('left') + ' ' + Math.max(0, S.repeat - S.ayahDone));
+  } else {
+    bits.push(t('rep') + ' ' + Math.min(S.groupDone + 1, S.repeat) + ' ' + t('of') + ' ' + S.repeat);
+    bits.push(t('left') + ' ' + Math.max(0, S.repeat - S.groupDone - 1));
+  }
+  bits.push(t('verseOf') + ' ' + S.cur + (rangeLen > 1 ? ' ' + t('of') + ' ' + rangeLen : ''));
+  $('q-rep-info').textContent = bits.join(' · ');
   $('q-play').textContent = S.playing ? '❚❚' : '▶';
   $('q-play').setAttribute('aria-label', S.playing ? t('pause') : t('play'));
   setSessionMeta();
@@ -910,7 +916,7 @@ function init() {
       st.parentNode.insertBefore(rbtn, st.nextSibling);
     }
   }
-  var acts = document.querySelector('#q-view-player .q-actions');
+  var acts = $('q-more') || document.querySelector('#q-view-player .q-actions');
   if (acts && !$('q-download')) {
     var dl = mk('button', 'dhikr-switch', t('download'));
     dl.type = 'button'; dl.id = 'q-download';
