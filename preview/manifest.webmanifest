@@ -1,0 +1,31 @@
+{
+  "name": "مِسْبَحَة — معاينة قسم القرآن",
+  "short_name": "مِسْبَحَة",
+  "description": "مسبحة إلكترونية: اختر الذِّكر، حدِّد هدفك، والمس الدائرة للعدّ. An electronic tasbih: pick a dhikr, set a goal, and tap the circle to count.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#081820",
+  "theme_color": "#081820",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "../icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
