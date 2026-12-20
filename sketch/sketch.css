@@ -1,0 +1,93 @@
+/* مِسْبَحَة — نسخة الرسم اليدوي (تجربة بصرية)
+   طبقة تنسيق فوق التصميم الأصلي: خطوط مرتجفة وإطارات مرسومة باليد، بنفس الهوية. */
+
+/* إطار مرسوم باليد يُرسم كصورة خلفية فوق الزر */
+.icon-btn, .dhikr-switch, .chip, .q-row, .qo-act, .qo-btn, .q-search,
+.q-field, .q-num-chip, .q-tab, .dhikr-item, .set-row, .q-big, .qo-x {
+    border-color: transparent !important;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'><path d='M3 7.5C22 4 64 4.6 118 4.2c40-.3 66 .7 78.5 2.6 1.6 7.6 1.2 19-.6 26.6-46 3.4-104 3.9-153 1.6-24-.9-38-2.4-41-4.4C1 23 1.6 13 3 7.5z' fill='none' stroke='%23c9a24b' stroke-opacity='.85' stroke-width='1.7' vector-effect='non-scaling-stroke'/></svg>");
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center;
+    border-radius: 10px;
+}
+.icon-btn { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' preserveAspectRatio='none'><path d='M6 10.5C10 5.6 18 4.2 28 5c6.4.5 9.6 2.8 9.2 8.2-.6 8.4-.4 16-2.2 22.2-7.4 2.4-17.6 2.6-26.8.8C6.4 29 5.4 17.6 6 10.5z' fill='none' stroke='%23c9a24b' stroke-opacity='.9' stroke-width='1.8' vector-effect='non-scaling-stroke'/></svg>"); }
+
+/* الخطوط المرسومة باليد: سماكة غير متساوية + ظل قلم */
+.dhikr-switch, .chip, .q-row, .qo-act, .qo-btn, .q-field, .q-num-chip { box-shadow: 1px 1px 0 rgba(201, 162, 75, .14); }
+
+/* الأيقونات: رجفة الرسم */
+.icon-btn svg, .qo-act svg, .dhikr-switch svg, .q-row svg, .qo-mini svg {
+    filter: url(#sk-rough);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.05;
+}
+
+/* علامة الموقع: خط مرسوم تحتها */
+.brand h1 { position: relative; }
+.brand h1::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -6px;
+    height: 7px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'><path d='M2 6.5c9-3.6 18 2.4 27 .2 9-2.2 17 2.8 26 .6 9-2.2 18 2.6 27 .3 9-2.3 18 2.2 36-1' fill='none' stroke='%23c9a24b' stroke-width='2.4' stroke-linecap='round' opacity='.9'/></svg>") no-repeat center / 100% 100%;
+}
+
+/* الدائرة الكبرى: حلقة قلم خارجية مرسومة باليد */
+.counter::after {
+    content: '';
+    position: absolute;
+    inset: -9px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><ellipse cx='50' cy='50' rx='47' ry='46' fill='none' stroke='%23c9a24b' stroke-opacity='.45' stroke-width='1.6' vector-effect='non-scaling-stroke' transform='rotate(-1.5 50 50)'/></svg>") no-repeat center / 100% 100%;
+    pointer-events: none;
+}
+
+/* أزرار علوية: ميل خفيف كأنها مرسومة باليد */
+header .icon-btn:nth-child(odd) { transform: rotate(-1.6deg); }
+header .icon-btn:nth-child(even) { transform: rotate(1.4deg); }
+header .icon-btn:active { transform: rotate(0deg) scale(.94); }
+
+/* ورقة الرسم: حبيبات خفيفة */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: .045;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.6'/></svg>");
+}
+
+/* شارة النسخة التجريبية */
+.sk-badge {
+    position: relative; margin: 2px auto 0; width: fit-content; transform: rotate(-1deg);
+    z-index: 5; padding: 3px 10px; font-size: 10.5px; color: var(--gold-hi);
+    border: 1.3px dashed rgba(201, 162, 75, .5);
+    border-radius: 12px 5px 11px 6px / 6px 11px 5px 12px;
+    background: rgba(8, 24, 32, .75);
+    pointer-events: none;
+}
+
+/* ميل خفيف متبادل: كأن الأزرار مرسومة باليد على الورق */
+.dhikr-switch:nth-child(odd) { transform: rotate(-0.7deg); }
+.dhikr-switch:nth-child(even) { transform: rotate(0.6deg); }
+#targets .chip:nth-child(odd) { transform: rotate(-0.9deg); }
+#targets .chip:nth-child(even) { transform: rotate(0.8deg); }
+.q-actions .dhikr-switch:nth-child(odd) { transform: rotate(-0.6deg); }
+.q-actions .dhikr-switch:nth-child(even) { transform: rotate(0.6deg); }
+
+/* حلقة قلم ثانية خارجية: أثر الرسم المزدوج */
+.counter::before {
+    content: '';
+    position: absolute;
+    inset: -15px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><ellipse cx='50' cy='50' rx='47.5' ry='46.5' fill='none' stroke='%23c9a24b' stroke-opacity='.28' stroke-width='1.3' vector-effect='non-scaling-stroke' transform='rotate(1.6 50 50)'/></svg>") no-repeat center / 100% 100%;
+    pointer-events: none;
+}
+
+/* نقطة الشعار: دائرة مرسومة باليد */
+.brand .dot { box-shadow: 0 0 0 2px rgba(201,162,75,.35), 0 0 0 4.5px rgba(201,162,75,.12); }
+/* شريط التقدم: خط قلم */
+.q-bar, .progress { border-radius: 6px 3px 5px 4px / 4px 5px 3px 6px; }
