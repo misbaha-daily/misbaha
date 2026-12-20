@@ -132,9 +132,20 @@
 }
 
 /* --- ayah range: tappable number strips instead of typing --- */
-.q-strips { display: flex; flex-direction: column; gap: 4px; }
-.q-range-head { display: flex; align-items: baseline; justify-content: flex-start; gap: 7px; font-size: 13px; color: var(--cream-dim); margin-top: 4px; }
-.q-range-head b { color: var(--gold-hi); font-size: 15px; font-variant-numeric: tabular-nums; }
+.q-rangefields { display: flex; gap: 10px; margin-top: 6px; }
+.q-field {
+    flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 11px 14px; border-radius: 14px; min-height: 48px;
+    border: 1px solid rgba(201, 162, 75, .22); background: var(--btn-bg-soft);
+    color: var(--cream-dim); font: inherit; font-size: 13px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.q-field.active { border-color: rgba(201, 162, 75, .8); background: rgba(201, 162, 75, .10); }
+.q-field-v { color: var(--gold-hi); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-field-caret { font-size: 11px; opacity: .55; transition: transform .15s ease; }
+.q-field.active .q-field-caret { transform: rotate(180deg); opacity: .9; }
+.q-stripwrap { margin-top: 10px; }
+.q-stripwrap[hidden], .q-strip[hidden] { display: none; }
 .q-strip {
     display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 6px;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
