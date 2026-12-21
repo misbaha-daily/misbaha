@@ -231,7 +231,7 @@ function ensureEl() {
     if (!selfPause && wasPlaying) {
       userPaused = true;
       try { if (isFinite(el.currentTime)) stoppedAt = el.currentTime; } catch (e) {}
-      holdStop();
+      detachSrc();
     }
     selfPause = false;
   });
@@ -306,27 +306,18 @@ var selfPause = false;
 function pauseEl() { selfPause = true; try { el.pause(); } catch (e) {} }
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v29';
-// A stop must hold even when the platform ignores pause(). Detaching the source
-// silences the sound but also ends the OS playback session, so the lock-screen
-// play button has nothing to resume. Instead the element keeps its source and
-// position, and a short hold re-pauses it if anything starts it again. The
-// session stays alive, paused, with its metadata, so play can resume from the
-// same place.
-var holdTimer = null, stoppedAt = null;
-function holdStop() {
-  if (holdTimer) return;
-  var until = Date.now() + 12000;
-  holdTimer = setInterval(function () {
-    if (Date.now() > until || S.playing || !userPaused) { clearInterval(holdTimer); holdTimer = null; return; }
-    if (el && !el.paused) { pauseEl(); }
-    try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
-  }, 400);
+var BUILD = 'v31';
+// Stop: the recitation is taken out of the element, which is the only thing that
+// actually silenced the phone. The position is kept so the in-app play resumes
+// where the listener stopped. After this the lock-screen play button has nothing
+// to resume; that is a known limit of this build, not an oversight.
+var stoppedAt = null;
+function detachSrc() {
+  try { el.removeAttribute('src'); el.load(); } catch (e) {}
 }
-function releaseHold() { if (holdTimer) { clearInterval(holdTimer); holdTimer = null; } }
 function hardStopEl() {
   try { if (el && isFinite(el.currentTime)) stoppedAt = el.currentTime; } catch (e) {}
-  pauseEl(); holdStop();
+  pauseEl(); detachSrc();
 }
 // While the Quran player is running, the counter's Web Audio context and its
 // silent keep-alive clip stay quiet: two live audio sessions make the iPhone
@@ -392,7 +383,6 @@ function playNow() {
     if (trackSrc) { try { el.src = trackSrc; el.load(); } catch (e) {} }
     else { wantPlay = true; return; }          // applyTrackSrc resumes when the URL is ready
   } else if (!el.paused) { try { el.pause(); } catch (e) {} return; }
-  releaseHold();
   if (pendingSeek != null) { seekTo = pendingSeek; pendingSeek = null; }
   // resume exactly where the listener stopped, even deep inside one ayah
   else if (stoppedAt != null && stoppedAt >= startOf(S.cur) - 0.5 && stoppedAt <= endOf(S.cur)) seekTo = stoppedAt;
@@ -507,7 +497,11 @@ function playWhenReady() {
 
 function resume() {
   if (!el || userPaused) return;
-  releaseHold();
+  if (!el.getAttribute('src')) {
+    if (!trackSrc) return;
+    var want = (stoppedAt != null) ? stoppedAt : el.currentTime;
+    try { el.src = trackSrc; seekTo = want; el.load(); } catch (e) { return; }
+  }
   var p = el.play(); if (p && p.catch) p.catch(function () {}); }
 
 function clearBoundaryTimer() {
