@@ -221,10 +221,19 @@ function ensureEl() {
   });
   el.addEventListener('pause', function () {
     if (!el.dataset.track) return;
+    var wasPlaying = S.playing;
     clearBoundaryTimer();
     savePos();
     releaseWake();
     S.playing = false; stopTicker(); setSession(false); renderPlayer();
+    // a pause we did not initiate (lock-screen button, Control Center, OS audio
+    // interruption) must stick: nothing may auto-resume it
+    if (!selfPause && wasPlaying) userPaused = true;
+    selfPause = false;
+  });
+  el.addEventListener('play', function () {
+    if (!el.dataset.track) return;
+    userPaused = false;
   });
   return el;
 }
@@ -271,7 +280,7 @@ function loadTrack(then) {
       // stop the outgoing track first: an element still playing the old surah
       // makes playIfPaused() think playback is already running, and the src
       // swap then leaves the new track silent.
-      try { if (!el.paused) el.pause(); } catch (e) {}
+      if (!el.paused) pauseEl();
       applyTrackSrc(r, ch, data.audio.url);
     }
     ready = true; hideStatus(); renderPlayer();
@@ -286,6 +295,11 @@ function loadTrack(then) {
 }
 
 var trackSrc = null, wantPlay = false, seekTo = null, userPaused = false, counterAudioOff = false;
+// iOS pauses the element itself when the lock-screen / Control Center button is
+// pressed and may never deliver a MediaSession action to the page, so every pause
+// we did not ask for is treated as the listener pausing us.
+var selfPause = false;
+function pauseEl() { selfPause = true; try { el.pause(); } catch (e) {} }
 // While the Quran player is running, the counter's Web Audio context and its
 // silent keep-alive clip stay quiet: two live audio sessions make the iPhone
 // lock-screen buttons act on the wrong one.
@@ -319,10 +333,10 @@ function playDownloaded(reciter, chapter) {
   var c = chapterInfo(chapter);
   S.reciter = reciter; S.chapter = chapter; S.from = 1; S.to = c.count || 1;
   S.cur = 1; S.ayahDone = 0; S.groupDone = 0; S.playingMs = 0; lastBoundary = '';
-  ready = false; pendingSeek = null; saveState();
+  ready = false; pendingSeek = null; wantPlay = true; saveState();
   open();
   renderSurahs(''); renderRange(); renderPlayer(); openView('player');
-  loadTrack(playWhenReady);
+  loadTrack();
 }
 
 function info() {
@@ -337,6 +351,7 @@ function info() {
 
 function playNow() {
   userPaused = false;
+  selfPause = false;
   if (!ready) { loadTrack(function () { playNow(); }); return; }
   if (!S.cur || S.cur < S.from || S.cur > S.to) S.cur = S.from;
   if (S.repeat === 0) S.mode = 'group';
@@ -465,7 +480,7 @@ function clearBoundaryTimer() {
 // boundary (which would otherwise resume playback) and the media session.
 function pausePlayback() {
   clearBoundaryTimer();
-  try { el.pause(); } catch (e) {}
+  pauseEl();
   releaseWake();
   S.playing = false; stopTicker();
   setSession(false); renderPlayer();
@@ -475,7 +490,7 @@ function stopAll(reason) {
   clearBoundaryTimer();
   releaseWake();
   try { el.volume = 1; } catch (e) {}
-  try { el.pause(); } catch (e) {}
+  pauseEl();
   S.playing = false; S.stopAtEnd = false; stopTicker();
   setSession(false); renderPlayer();
   counterAudio(false);
@@ -865,16 +880,17 @@ function pickSurah(id) {
   var c = chapterInfo(id);
   S.chapter = id; S.from = 1; S.to = c.count || 1; rangeFrom = 1; rangeTo = S.to; S.cur = 1;
   S.ayahDone = 0; S.groupDone = 0; S.playingMs = 0; lastBoundary = '';
-  ready = false; pendingSeek = null; seekTo = startOf(S.from); saveState();
+  ready = false; pendingSeek = null; seekTo = startOf(S.from); wantPlay = true; saveState();
   renderSurahs(''); renderRange(); renderPlayer(); openView('player');
-  loadTrack(playWhenReady);
+  loadTrack();
 }
 
 function pickReciter(id) {
   var was = S.playing;
   S.reciter = id; ready = false; pendingSeek = null; seekTo = startOf(S.cur); data.audio = null; lastBoundary = '';
+  wantPlay = was;
   saveState(); renderReciters(); renderPlayer(); openView('player');
-  loadTrack(function () { if (was) playWhenReady(); });
+  loadTrack();
 }
 
 function applyRange() {
@@ -914,7 +930,7 @@ function applySession(s, autoplay) {
   S.cur = s.from; S.ayahDone = 0; S.groupDone = 0; S.playingMs = 0; lastBoundary = '';
   ready = false; saveState(); renderPlayer(); openView('player');
   // stop the outgoing surah and ask for playback once the new track's URL lands
-  try { if (el && !el.paused) el.pause(); } catch (e) {}
+  if (el && !el.paused) pauseEl();
   wantPlay = !!autoplay;
   loadTrack(function () { if (autoplay) playIfPaused(); });
 }
