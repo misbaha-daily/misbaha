@@ -228,7 +228,7 @@ function ensureEl() {
     S.playing = false; stopTicker(); setSession(false); renderPlayer();
     // a pause we did not initiate (lock-screen button, Control Center, OS audio
     // interruption) must stick: nothing may auto-resume it
-    if (!selfPause && wasPlaying) userPaused = true;
+    if (!selfPause && wasPlaying) { userPaused = true; detachSrc(); }
     selfPause = false;
   });
   el.addEventListener('play', function () {
@@ -300,6 +300,19 @@ var trackSrc = null, wantPlay = false, seekTo = null, userPaused = false, counte
 // we did not ask for is treated as the listener pausing us.
 var selfPause = false;
 function pauseEl() { selfPause = true; try { el.pause(); } catch (e) {} }
+// The build id lives in this file, so a stale cached player shows an old id (or
+// no id at all) instead of looking current.
+var BUILD = 'v28';
+// A hard stop must leave nothing that can keep playing. iOS can ignore pause()
+// on the element while it keeps decoding, so the source is detached entirely and
+// the position is kept so the next play resumes where the listener left off.
+var detachedAt = null;
+function detachSrc() {
+  if (!el) return;
+  try { if (isFinite(el.currentTime) && el.currentTime > 0) detachedAt = el.currentTime; } catch (e) {}
+  try { el.removeAttribute('src'); el.load(); } catch (e) {}
+}
+function hardStopEl() { pauseEl(); detachSrc(); }
 // While the Quran player is running, the counter's Web Audio context and its
 // silent keep-alive clip stay quiet: two live audio sessions make the iPhone
 // lock-screen buttons act on the wrong one.
@@ -355,15 +368,23 @@ function playNow() {
   if (!ready) { loadTrack(function () { playNow(); }); return; }
   if (!S.cur || S.cur < S.from || S.cur > S.to) S.cur = S.from;
   if (S.repeat === 0) S.mode = 'group';
-  var cur = el.currentSrc || el.src || '';
+  // currentSrc can stay stale after the source is detached, so the attribute is
+  // the only reliable way to know whether this element still holds a track.
+  var cur = el.getAttribute('src') || '';
+  var resumeAt = null;
   if (!cur || cur.indexOf('data:') === 0) {
     // The silent clip that unlocks iOS audio is still in the element: put the
     // real track in place first, otherwise play() is aborted by the src swap.
-    if (trackSrc) { try { el.src = trackSrc; el.load(); } catch (e) {} }
+    if (trackSrc) {
+      if (detachedAt != null) resumeAt = detachedAt;
+      try { el.src = trackSrc; el.load(); } catch (e) {}
+    }
     else { wantPlay = true; return; }          // applyTrackSrc resumes when the URL is ready
   } else if (!el.paused) { try { el.pause(); } catch (e) {} return; }
   if (pendingSeek != null) { seekTo = pendingSeek; pendingSeek = null; }
+  else if (resumeAt != null && resumeAt >= startOf(S.cur) - 0.5 && resumeAt <= endOf(S.cur)) seekTo = resumeAt;
   else if (Math.abs(el.currentTime - startOf(S.cur)) > 3 || el.currentTime < startOf(S.cur) - 0.2) seekTo = startOf(S.cur);
+  if (detachedAt != null) detachedAt = null;
   if (seekTo != null) applySeekTo();
   setSession(true);
   var p = el.play();
@@ -471,7 +492,15 @@ function playWhenReady() {
   setTimeout(go, 6000);
 }
 
-function resume() { if (!el || userPaused) return; var p = el.play(); if (p && p.catch) p.catch(function () {}); }
+function resume() {
+  if (!el || userPaused) return;
+  if (!el.getAttribute('src')) {
+    if (!trackSrc) return;
+    var want = (detachedAt != null) ? detachedAt : el.currentTime;
+    try { el.src = trackSrc; seekTo = want; el.load(); } catch (e) { return; }
+    detachedAt = null;
+  }
+  var p = el.play(); if (p && p.catch) p.catch(function () {}); }
 
 function clearBoundaryTimer() {
   if (boundaryTimer) { clearTimeout(boundaryTimer); boundaryTimer = null; }
@@ -480,7 +509,7 @@ function clearBoundaryTimer() {
 // boundary (which would otherwise resume playback) and the media session.
 function pausePlayback() {
   clearBoundaryTimer();
-  pauseEl();
+  hardStopEl();
   releaseWake();
   S.playing = false; stopTicker();
   setSession(false); renderPlayer();
@@ -490,7 +519,7 @@ function stopAll(reason) {
   clearBoundaryTimer();
   releaseWake();
   try { el.volume = 1; } catch (e) {}
-  pauseEl();
+  hardStopEl();
   S.playing = false; S.stopAtEnd = false; stopTicker();
   setSession(false); renderPlayer();
   counterAudio(false);
@@ -1006,6 +1035,13 @@ function close() {
 }
 
 // ---------- init ----------
+function renderBuild() {
+  var b = document.getElementById('q-build');
+  if (!b) return;
+  b.textContent = BUILD;
+  b.setAttribute('data-build', BUILD);
+  b.setAttribute('title', BUILD);
+}
 function init() {
   window.__quranInit = true;
   loadState();
@@ -1013,6 +1049,7 @@ function init() {
   rangeTo = S.to || S.from || 1;
   ensureEl();
   setSessionHandlers();
+  renderBuild();
 
   $('q-play').addEventListener('click', function () {
     unlock();

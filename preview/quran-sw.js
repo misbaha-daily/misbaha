@@ -3,7 +3,7 @@
    1) تخزين ملفات الواجهة حتى يفتح الموقع دون إنترنت.
    2) تمرير التلاوات من الشبكة أو من الكاش القديم (Cache Storage) عند وجودها.
    لا يخزّن هذا العامل أي صوت تلقائياً. التحميلات الجديدة في IndexedDB عبر quran-offline.js. */
-var APP_CACHE = 'misbaha-app-v27';
+var APP_CACHE = 'misbaha-app-v28';
 var AUDIO_CACHE = 'misbaha-quran-audio-v1';   // يبقى كما هو: لا يُحذف حتى يتأكد النظام الجديد
 var PRECACHE = [
   './',
@@ -88,7 +88,24 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // 3) بقية ملفات الموقع: الكاش أولاً (بلا استعلام) ثم الشبكة.
+  // 3أ) ملف مُصدَّر برقم نسخة (?v=NN): الشبكة أولاً دائماً، حتى لا يُخدَم ملف
+  // قديم تحت الرابط الجديد. الكاش احتياط عند انقطاع الشبكة فقط.
+  if (u.indexOf(self.location.origin) === 0 && u.indexOf('?') >= 0) {
+    e.respondWith(fetch(req).then(function (res) {
+      if (res && res.ok) {
+        var c3 = res.clone();
+        caches.open(APP_CACHE).then(function (c) { c.put(req, c3); }).catch(function () {});
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) {
+        return hit || caches.match(u.split('?')[0], { ignoreSearch: true });
+      });
+    }));
+    return;
+  }
+
+  // 3ب) بقية ملفات الموقع: الكاش أولاً (بلا استعلام) ثم الشبكة.
   if (u.indexOf(self.location.origin) === 0) {
     e.respondWith(caches.match(u, { ignoreSearch: true }).then(function (hit) {
       return hit || fetch(req).then(function (res) {
