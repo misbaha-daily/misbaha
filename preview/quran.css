@@ -169,11 +169,47 @@ body.q-open-lock { overflow: hidden; height: 100%; touch-action: none; }
 .quran-page { overscroll-behavior: contain; }
 .q-body { overscroll-behavior: contain; scrollbar-gutter: stable; }
 
-/* ---------- ذهبي أنصع وأوضح ---------- */
-.misbaha { --gold-hi: #f8e6ae !important; --gold: #d6b166 !important; }
-.q-head h2, .q-rep, .q-surah { color: #f9e8b8; }
-.q-head h2 { text-shadow: 0 1px 0 rgba(255, 255, 255, .12); }
-.q-credit, .q-hint, .q-reciter { color: rgba(243, 234, 211, .72); }
-.q-num-chip.inrange { color: #f9e8b8; border-color: rgba(214, 177, 102, .7); }
-.q-field-v { color: #f9e8b8; }
-.q-more .dhikr-switch { color: rgba(243, 234, 211, .78); }
+/* ---------- ذهبي أنصع وأوضح: الوضع الليلي فقط ---------- */
+.misbaha:not(.light) { --gold-hi: #f8e6ae !important; --gold: #d6b166 !important; }
+.misbaha:not(.light) .q-head h2,
+.misbaha:not(.light) .q-rep,
+.misbaha:not(.light) .q-surah { color: #f9e8b8; }
+.misbaha:not(.light) .q-head h2 { text-shadow: 0 1px 0 rgba(255, 255, 255, .12); }
+.misbaha:not(.light) .q-credit,
+.misbaha:not(.light) .q-hint,
+.misbaha:not(.light) .q-reciter { color: rgba(243, 234, 211, .72); }
+.misbaha:not(.light) .q-num-chip.inrange { color: #f9e8b8; border-color: rgba(214, 177, 102, .7); }
+.misbaha:not(.light) .q-field-v { color: #f9e8b8; }
+.misbaha:not(.light) .q-more .dhikr-switch { color: rgba(243, 234, 211, .78); }
+
+/* ---------- الوضع النهاري: نفس الهوية بذهبي غامق ونص مقروء ---------- */
+.misbaha.light .quran-page { --cream-dim: rgba(43, 58, 65, .8); --gold: #7c621f; }
+.misbaha.light .quran-page .qo-act { color: rgba(43, 58, 65, .82); border-color: rgba(165, 131, 44, .4); background: rgba(201, 162, 75, .1); }
+.misbaha.light .q-num { color: #6a5316; }
+.misbaha.light .quran-entry small { color: rgba(43, 58, 65, .8); }
+.misbaha.light .q-head h2,
+.misbaha.light .q-rep,
+.misbaha.light .q-surah,
+.misbaha.light .q-field-v,
+.misbaha.light .q-num-chip.inrange,
+.misbaha.light .q-sub-head h3,
+.misbaha.light .q-check { color: var(--gold-hi); }
+.misbaha.light .q-head h2 { text-shadow: none; }
+.misbaha.light .q-credit,
+.misbaha.light .q-hint,
+.misbaha.light .q-reciter,
+.misbaha.light .q-times,
+.misbaha.light .q-status,
+.misbaha.light .q-more .dhikr-switch,
+.misbaha.light #q-close,
+.misbaha.light #q-prev,
+.misbaha.light #q-next,
+.misbaha.light .qo-pill { color: rgba(43, 58, 65, .82); }
+.misbaha.light .q-more .dhikr-switch { border-color: rgba(165, 131, 44, .42); }
+.misbaha.light .q-actions .dhikr-switch { color: #6d551a; border-color: rgba(165, 131, 44, .42); }
+.misbaha.light .qo-pill { border-color: rgba(165, 131, 44, .42); }
+.misbaha.light .q-bar { background: rgba(43, 58, 65, .16); }
+.misbaha.light .q-ayah { border-color: rgba(165, 131, 44, .3); }
+.misbaha.light .q-num-chip.inrange { border-color: rgba(165, 131, 44, .55); }
+.misbaha.light .q-row.sel,
+.misbaha.light .q-field.active { border-color: rgba(165, 131, 44, .7); }

@@ -53,7 +53,7 @@ window.__tgReady = (function () {
 })();
 </script>
 <link rel="stylesheet" href="../fonts/fonts.css?v=3">
-<link rel="stylesheet" href="./quran.css?v=18">
+<link rel="stylesheet" href="./quran.css?v=19">
 <style>
 html, body { margin: 0; min-height: 100%; }
 body { background: #081820; }
@@ -585,6 +585,7 @@ body.theme-light { background: #f4ecd7; }
 .friday-entry svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--gold-hi); }
 .friday-entry-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .friday-entry-title { font-size: 15px; font-weight: 700; color: var(--gold-hi); line-height: 1.35; }
+.misbaha.light .friday-entry-sub { color: rgba(43, 58, 65, .8); }
 .friday-entry-sub { font-size: 12.5px; font-weight: 500; color: var(--cream-dim); line-height: 1.45; }
 .misbaha.light .friday-entry-title, .misbaha.light .friday-entry svg { color: #7c621f; }
 /* noscript */
@@ -632,9 +633,9 @@ body.theme-light { background: #f4ecd7; }
         </div>
 
         <div class="targets" id="targets"></div>
-        <button type="button" class="quran-entry" id="btn-quran" aria-label="القرآن الكريم">
+        <button type="button" class="quran-entry" id="btn-quran" aria-label="القرآن الكريم" data-i18n-aria="quranTitle">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H10a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 0 3 20.5Z"/><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H14a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h4.5a2.5 2.5 0 0 1 2.5 2.5Z"/></svg>
-            <span id="q-entry-label">القرآن الكريم</span><small id="q-entry-sub">استماع</small>
+            <span id="q-entry-label" data-i18n="quranTitle">القرآن الكريم</span><small id="q-entry-sub" data-i18n="quranListen">استماع</small>
         </button>
 
         <button type="button" class="friday-entry" id="btn-friday-reminders" aria-label="فتح تذكيرات الجمعة" data-i18n-aria="fridayEntryAria">
@@ -1123,7 +1124,7 @@ window.__tgReady.then(function () { (function () {
             customGoal: 'هدف مخصص', customGoalPh: 'مثال: 500', set: 'تعيين',
             shareSystem: 'مشاركة', copyLink: 'نسخ الرابط',
             shareText: 'مِسْبَحَة - مسبحة إلكترونية: اختر الذِّكر، حدِّد هدفك، والمس الدائرة للعدّ:',
-            count: 'عدّ'
+            count: 'عدّ', quranTitle: 'القرآن الكريم', quranListen: 'استماع'
         },
         en: {
             myLog: 'My log', share: 'Share', settings: 'Settings', about: 'About Misbaha', close: 'Close',
@@ -1139,7 +1140,7 @@ window.__tgReady.then(function () { (function () {
             customGoal: 'Custom goal', customGoalPh: 'e.g. 500', set: 'Set',
             shareSystem: 'Share', copyLink: 'Copy link',
             shareText: 'Misbaha - an electronic tasbih: pick a dhikr, set a goal, and tap the circle to count:',
-            count: 'Count'
+            count: 'Count', quranTitle: 'Quran', quranListen: 'Listen'
         }
     };
     var LANG_KEY = 'misbaha.lang.v1';
