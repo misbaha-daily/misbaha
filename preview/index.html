@@ -568,6 +568,25 @@ body.theme-light { background: #f4ecd7; }
 .lr-perm { width: 100%; margin-top: 10px; min-height: 42px; border-radius: 12px; border: 1px solid rgba(201,162,75,.45); background: rgba(201,162,75,.1); color: var(--cream); font: inherit; font-size: 14px; cursor: pointer; }
 .lr-toast { position: fixed; left: 50%; transform: translateX(-50%) translateY(20px); bottom: calc(90px + env(safe-area-inset-bottom,0px)); z-index: 70; max-width: 88vw; padding: 12px 16px; border-radius: 14px; background: #f6ecd2; border: 1px solid rgba(201,162,75,.9); color: #0b1c25; font-size: 14.5px; font-weight: 700; line-height: 1.7; text-align: center; box-shadow: 0 12px 34px rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
 .lr-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* Friday reminders shortcut on the home screen */
+.friday-entry {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; margin: 10px auto 0; box-sizing: border-box;
+    font-family: 'Tajawal', sans-serif; text-align: start;
+    color: var(--cream);
+    background: var(--card-bg);
+    border: 1px solid rgba(201, 162, 75, .5);
+    border-radius: 14px;
+    padding: 9px 14px; min-height: 56px; cursor: pointer;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, .28);
+    transition: transform .12s ease, background .15s ease;
+}
+.friday-entry:active { transform: scale(.98); background: rgba(201, 162, 75, .16); }
+.friday-entry svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--gold-hi); }
+.friday-entry-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.friday-entry-title { font-size: 15px; font-weight: 700; color: var(--gold-hi); line-height: 1.35; }
+.friday-entry-sub { font-size: 12.5px; font-weight: 500; color: var(--cream-dim); line-height: 1.45; }
+.misbaha.light .friday-entry-title, .misbaha.light .friday-entry svg { color: #7c621f; }
 /* noscript */
 .noscript-box { position: fixed; inset: 0; background: #081820; color: #f3ead3; padding: 40px 24px; font-family: system-ui, sans-serif; line-height: 1.8; z-index: 99; overflow: auto; }
 /* small screens: keep header comfortable with 5 buttons */
@@ -616,6 +635,14 @@ body.theme-light { background: #f4ecd7; }
         <button type="button" class="quran-entry" id="btn-quran" aria-label="القرآن الكريم">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H10a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 0 3 20.5Z"/><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H14a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h4.5a2.5 2.5 0 0 1 2.5 2.5Z"/></svg>
             <span id="q-entry-label">القرآن الكريم</span><small id="q-entry-sub">استماع</small>
+        </button>
+
+        <button type="button" class="friday-entry" id="btn-friday-reminders" aria-label="فتح تذكيرات الجمعة" data-i18n-aria="fridayEntryAria">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            <span class="friday-entry-text">
+                <span class="friday-entry-title" data-i18n="fridayEntryTitle">تذكيرات الجمعة</span>
+                <small class="friday-entry-sub" data-i18n="fridayEntrySub">سورة الكهف · الصلاة على النبي ﷺ</small>
+            </span>
         </button>
 
         <div class="counter-wrap">
@@ -1085,6 +1112,7 @@ window.__tgReady.then(function () { (function () {
         ar: {
             myLog: 'سجلّي', share: 'مشاركة', sound: 'الصوت', settings: 'الإعدادات', about: 'عن مِسْبَحَة', close: 'إغلاق',
             changeDhikr: 'تغيير الذِّكر', chooseDhikr: 'اختر الذِّكر', tapToCount: 'المس للعدّ',
+            fridayEntryTitle: 'تذكيرات الجمعة', fridayEntrySub: 'سورة الكهف · الصلاة على النبي ﷺ', fridayEntryAria: 'فتح تذكيرات الجمعة',
             roundGoal: 'الجولة ', goalSep: ' · الهدف ', noCount: 'بلا عدد', noCountRound: 'ذِكرٌ بلا عدد',
             remaining: 'المتبقي ', undo: 'تراجع', resetHold: 'تصفير (اضغط مطوّلًا)',
             blessing: 'تَقَبَّلَ اللَّهُ ✦', goalDone: 'أتممت الهدف', linkCopied: 'نُسِخَ الرابط',
@@ -1100,6 +1128,7 @@ window.__tgReady.then(function () { (function () {
         en: {
             myLog: 'My log', share: 'Share', settings: 'Settings', about: 'About Misbaha', close: 'Close',
             changeDhikr: 'Change dhikr', chooseDhikr: 'Choose a dhikr', tapToCount: 'Tap to count',
+            fridayEntryTitle: 'Friday reminders', fridayEntrySub: 'Surah Al-Kahf · Salawat on the Prophet', fridayEntryAria: 'Open Friday reminders',
             roundGoal: 'Round ', goalSep: ' · Goal ', noCount: 'No limit', noCountRound: 'Counting freely',
             remaining: 'Left: ', undo: 'Undo', resetHold: 'Reset (hold)',
             blessing: 'Taqabbal Allah ✦', goalDone: 'Goal complete', linkCopied: 'Link copied',
@@ -1684,7 +1713,7 @@ window.__tgReady.then(function () {
     r.src = './reminders.js?v=2';
     document.body.appendChild(r);
     var lr = document.createElement('script');
-    lr.src = './local-reminders.js?v=1';
+    lr.src = './local-reminders.js?v=2';
     document.body.appendChild(lr);
 });
 </script>

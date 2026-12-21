@@ -250,6 +250,20 @@
     if (sub && !/lr-note/.test(sub.className)) { sub.dataset.orig = sub.textContent; sub.style.display = 'none'; }
   }
 
+  function openFriday() {
+    build();
+    var root = $('root');
+    if (root) root.classList.remove('sound-open');
+    openSheet();
+    var sheet = $('reminder-sheet');
+    var sec = $('lr-section');
+    var h4 = sec && sec.querySelector('h4');
+    if (sheet && h4) {
+      var go = function () { sheet.scrollTop = Math.max(0, h4.offsetTop - 10); };
+      if (window.requestAnimationFrame) requestAnimationFrame(go); else setTimeout(go, 30);
+    }
+  }
+
   function restoreTitle() {
     var h = $('reminder-heading');
     if (h && h.dataset.orig) h.textContent = h.dataset.orig;
@@ -295,10 +309,13 @@
     detectLang();
     build();
     addSettingsRow();
+    var fbtn = $('btn-friday-reminders');
+    if (fbtn) fbtn.addEventListener('click', openFriday);
     watchClose();
     setInterval(tick, 20000);
     tick();
   }
+  window.MisbahaLocalReminders = { openFriday: openFriday, open: openSheet };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
