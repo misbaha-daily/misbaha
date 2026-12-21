@@ -278,8 +278,13 @@ function loadTrack(then) {
   });
 }
 
+var trackSrc = null, wantPlay = false;
 function applyTrackSrc(r, ch, url) {
-  function set(u) { try { el.src = u; el.load(); } catch (e) {} }
+  function set(u) {
+    trackSrc = u;
+    try { el.src = u; el.load(); } catch (e) {}
+    if (wantPlay) { wantPlay = false; setTimeout(playNow, 0); }
+  }
   var off = window.MisbahaOffline;
   if (off && off.resolve) {
     off.resolve(r, ch).then(function (local) { set(local || url); }).catch(function () { set(url); });
@@ -310,12 +315,18 @@ function playNow() {
   if (!ready) { loadTrack(function () { playNow(); }); return; }
   if (!S.cur || S.cur < S.from || S.cur > S.to) S.cur = S.from;
   if (S.repeat === 0) S.mode = 'group';
-  if (!el.paused) { try { el.pause(); } catch (e) {} return; }
+  var cur = el.currentSrc || el.src || '';
+  if (!cur || cur.indexOf('data:') === 0) {
+    // The silent clip that unlocks iOS audio is still in the element: put the
+    // real track in place first, otherwise play() is aborted by the src swap.
+    if (trackSrc) { try { el.src = trackSrc; el.load(); } catch (e) {} }
+    else { wantPlay = true; return; }          // applyTrackSrc resumes when the URL is ready
+  } else if (!el.paused) { try { el.pause(); } catch (e) {} return; }
   if (pendingSeek != null) { seek(pendingSeek); pendingSeek = null; }
   else if (Math.abs(el.currentTime - startOf(S.cur)) > 3 || el.currentTime < startOf(S.cur) - 0.2) seek(startOf(S.cur));
   setSession(true);
   var p = el.play();
-  if (p && p.catch) p.catch(function () { showStatus(t('loadErr'), true); });
+  if (p && p.catch) p.catch(function (e) { if (e && e.name === 'AbortError') return; showStatus(t('loadErr'), true); });
 }
 
 var autoRetries = 0;
