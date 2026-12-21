@@ -65,8 +65,8 @@
 .q-status.show { opacity: 1; }
 .q-status.err { color: #f0a6a6; }
 /* build id: shows which player script is actually running */
-.q-build { text-align: center; font-size: 11px; letter-spacing: .04em; color: var(--cream-dim); opacity: .55; padding: 2px 0 6px; user-select: text; -webkit-user-select: text; }
-.misbaha.light .q-build { color: rgba(43, 58, 65, .55); opacity: 1; }
+.q-build { text-align: center; font-size: 11px; letter-spacing: .04em; color: var(--cream-dim); opacity: .75; padding: 2px 0 6px; user-select: text; -webkit-user-select: text; }
+.misbaha.light .q-build { color: rgba(43, 58, 65, .88); opacity: 1; }
 .q-credit { text-align: center; font-size: 11px; color: var(--faint); margin-top: 18px; }
 
 .q-sub-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
