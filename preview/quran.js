@@ -228,7 +228,11 @@ function ensureEl() {
     S.playing = false; stopTicker(); setSession(false); renderPlayer();
     // a pause we did not initiate (lock-screen button, Control Center, OS audio
     // interruption) must stick: nothing may auto-resume it
-    if (!selfPause && wasPlaying) { userPaused = true; detachSrc(); }
+    if (!selfPause && wasPlaying) {
+      userPaused = true;
+      try { if (isFinite(el.currentTime)) stoppedAt = el.currentTime; } catch (e) {}
+      holdStop();
+    }
     selfPause = false;
   });
   el.addEventListener('play', function () {
@@ -302,17 +306,28 @@ var selfPause = false;
 function pauseEl() { selfPause = true; try { el.pause(); } catch (e) {} }
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v28';
-// A hard stop must leave nothing that can keep playing. iOS can ignore pause()
-// on the element while it keeps decoding, so the source is detached entirely and
-// the position is kept so the next play resumes where the listener left off.
-var detachedAt = null;
-function detachSrc() {
-  if (!el) return;
-  try { if (isFinite(el.currentTime) && el.currentTime > 0) detachedAt = el.currentTime; } catch (e) {}
-  try { el.removeAttribute('src'); el.load(); } catch (e) {}
+var BUILD = 'v29';
+// A stop must hold even when the platform ignores pause(). Detaching the source
+// silences the sound but also ends the OS playback session, so the lock-screen
+// play button has nothing to resume. Instead the element keeps its source and
+// position, and a short hold re-pauses it if anything starts it again. The
+// session stays alive, paused, with its metadata, so play can resume from the
+// same place.
+var holdTimer = null, stoppedAt = null;
+function holdStop() {
+  if (holdTimer) return;
+  var until = Date.now() + 12000;
+  holdTimer = setInterval(function () {
+    if (Date.now() > until || S.playing || !userPaused) { clearInterval(holdTimer); holdTimer = null; return; }
+    if (el && !el.paused) { pauseEl(); }
+    try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+  }, 400);
 }
-function hardStopEl() { pauseEl(); detachSrc(); }
+function releaseHold() { if (holdTimer) { clearInterval(holdTimer); holdTimer = null; } }
+function hardStopEl() {
+  try { if (el && isFinite(el.currentTime)) stoppedAt = el.currentTime; } catch (e) {}
+  pauseEl(); holdStop();
+}
 // While the Quran player is running, the counter's Web Audio context and its
 // silent keep-alive clip stay quiet: two live audio sessions make the iPhone
 // lock-screen buttons act on the wrong one.
@@ -371,20 +386,18 @@ function playNow() {
   // currentSrc can stay stale after the source is detached, so the attribute is
   // the only reliable way to know whether this element still holds a track.
   var cur = el.getAttribute('src') || '';
-  var resumeAt = null;
   if (!cur || cur.indexOf('data:') === 0) {
     // The silent clip that unlocks iOS audio is still in the element: put the
     // real track in place first, otherwise play() is aborted by the src swap.
-    if (trackSrc) {
-      if (detachedAt != null) resumeAt = detachedAt;
-      try { el.src = trackSrc; el.load(); } catch (e) {}
-    }
+    if (trackSrc) { try { el.src = trackSrc; el.load(); } catch (e) {} }
     else { wantPlay = true; return; }          // applyTrackSrc resumes when the URL is ready
   } else if (!el.paused) { try { el.pause(); } catch (e) {} return; }
+  releaseHold();
   if (pendingSeek != null) { seekTo = pendingSeek; pendingSeek = null; }
-  else if (resumeAt != null && resumeAt >= startOf(S.cur) - 0.5 && resumeAt <= endOf(S.cur)) seekTo = resumeAt;
+  // resume exactly where the listener stopped, even deep inside one ayah
+  else if (stoppedAt != null && stoppedAt >= startOf(S.cur) - 0.5 && stoppedAt <= endOf(S.cur)) seekTo = stoppedAt;
   else if (Math.abs(el.currentTime - startOf(S.cur)) > 3 || el.currentTime < startOf(S.cur) - 0.2) seekTo = startOf(S.cur);
-  if (detachedAt != null) detachedAt = null;
+  stoppedAt = null;
   if (seekTo != null) applySeekTo();
   setSession(true);
   var p = el.play();
@@ -494,12 +507,7 @@ function playWhenReady() {
 
 function resume() {
   if (!el || userPaused) return;
-  if (!el.getAttribute('src')) {
-    if (!trackSrc) return;
-    var want = (detachedAt != null) ? detachedAt : el.currentTime;
-    try { el.src = trackSrc; seekTo = want; el.load(); } catch (e) { return; }
-    detachedAt = null;
-  }
+  releaseHold();
   var p = el.play(); if (p && p.catch) p.catch(function () {}); }
 
 function clearBoundaryTimer() {
