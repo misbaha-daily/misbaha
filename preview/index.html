@@ -1717,6 +1717,31 @@ window.__tgReady.then(function () {
     document.body.appendChild(lr);
 });
 </script>
+<script>
+// Friday reminders shortcut: opens the Friday section of the reminders panel.
+// Kept inline so the shortcut still works when a returning visitor's cached copy
+// of local-reminders.js predates it (the service worker refreshes on next load).
+(function () {
+  var btn = document.getElementById('btn-friday-reminders');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    if (window.MisbahaLocalReminders && window.MisbahaLocalReminders.openFriday) return;
+    var root = document.getElementById('root');
+    var sheet = document.getElementById('reminder-sheet');
+    if (!root || !sheet) return;
+    ['reminder-form', 'reminder-status', 'reminder-list', 'reminder-note'].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) n.style.display = 'none';
+    });
+    root.classList.add('reminder-open');
+    sheet.setAttribute('aria-hidden', 'false');
+    var h = document.getElementById('reminder-heading');
+    if (h) h.textContent = document.documentElement.lang === 'en' ? 'Prayer & Friday reminders' : 'تذكيرات الصلاة والجمعة';
+    var h4 = document.querySelector('#lr-section h4');
+    if (h4) sheet.scrollTop = Math.max(0, h4.offsetTop - 10);
+  });
+})();
+</script>
 <noscript><div class="noscript-box">مِسْبَحَة - مسبحة إلكترونية لعدّ التسبيح والاستغفار والأذكار. يحتاج الموقع إلى تفعيل JavaScript.<br><br>Misbaha is an online tasbih and dhikr counter in Arabic and English. It needs JavaScript enabled to work.</div></noscript>
 </body>
 </html>
