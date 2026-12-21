@@ -211,14 +211,17 @@ function ensureEl() {
     fail();
   });
   el.addEventListener('waiting', function () { showStatus(t('loading')); });
+  el.addEventListener('loadedmetadata', function () { applySeekTo(); });
   el.addEventListener('playing', function () {
     if (!el.dataset.track) return;
+    counterAudio(true);
     acquireWake();
     autoRetries = 0; showRetry(false);
     S.playing = true; hideStatus(); startTicker(); setSession(true); renderPlayer();
   });
   el.addEventListener('pause', function () {
     if (!el.dataset.track) return;
+    clearBoundaryTimer();
     savePos();
     releaseWake();
     S.playing = false; stopTicker(); setSession(false); renderPlayer();
@@ -265,6 +268,10 @@ function loadTrack(then) {
       el.dataset.track = tag;
       el.dataset.srcAt = String(Date.now());
       el.preload = 'auto';
+      // stop the outgoing track first: an element still playing the old surah
+      // makes playIfPaused() think playback is already running, and the src
+      // swap then leaves the new track silent.
+      try { if (!el.paused) el.pause(); } catch (e) {}
       applyTrackSrc(r, ch, data.audio.url);
     }
     ready = true; hideStatus(); renderPlayer();
@@ -278,7 +285,24 @@ function loadTrack(then) {
   });
 }
 
-var trackSrc = null, wantPlay = false;
+var trackSrc = null, wantPlay = false, seekTo = null, userPaused = false, counterAudioOff = false;
+// While the Quran player is running, the counter's Web Audio context and its
+// silent keep-alive clip stay quiet: two live audio sessions make the iPhone
+// lock-screen buttons act on the wrong one.
+function counterAudio(on) {
+  var api = window.__misbahaCounterAudio;
+  if (!api) return;
+  try {
+    if (on) { if (counterAudioOff) { counterAudioOff = false; api.resume(); } }
+    else if (!counterAudioOff) { counterAudioOff = true; api.suspend(); }
+  } catch (e) {}
+}
+// A seek issued before the track's metadata is ready is lost when the src lands,
+// so keep the target and apply it on loadedmetadata.
+function applySeekTo() {
+  if (seekTo == null || !el || el.readyState < 1) return;
+  var s = seekTo; seekTo = null; seek(s);
+}
 function applyTrackSrc(r, ch, url) {
   function set(u) {
     trackSrc = u;
@@ -312,6 +336,7 @@ function info() {
 }
 
 function playNow() {
+  userPaused = false;
   if (!ready) { loadTrack(function () { playNow(); }); return; }
   if (!S.cur || S.cur < S.from || S.cur > S.to) S.cur = S.from;
   if (S.repeat === 0) S.mode = 'group';
@@ -322,8 +347,9 @@ function playNow() {
     if (trackSrc) { try { el.src = trackSrc; el.load(); } catch (e) {} }
     else { wantPlay = true; return; }          // applyTrackSrc resumes when the URL is ready
   } else if (!el.paused) { try { el.pause(); } catch (e) {} return; }
-  if (pendingSeek != null) { seek(pendingSeek); pendingSeek = null; }
-  else if (Math.abs(el.currentTime - startOf(S.cur)) > 3 || el.currentTime < startOf(S.cur) - 0.2) seek(startOf(S.cur));
+  if (pendingSeek != null) { seekTo = pendingSeek; pendingSeek = null; }
+  else if (Math.abs(el.currentTime - startOf(S.cur)) > 3 || el.currentTime < startOf(S.cur) - 0.2) seekTo = startOf(S.cur);
+  if (seekTo != null) applySeekTo();
   setSession(true);
   var p = el.play();
   if (p && p.catch) p.catch(function (e) { if (e && e.name === 'AbortError') return; showStatus(t('loadErr'), true); });
@@ -430,14 +456,29 @@ function playWhenReady() {
   setTimeout(go, 6000);
 }
 
-function resume() { if (!el) return; var p = el.play(); if (p && p.catch) p.catch(function () {}); }
+function resume() { if (!el || userPaused) return; var p = el.play(); if (p && p.catch) p.catch(function () {}); }
 
+function clearBoundaryTimer() {
+  if (boundaryTimer) { clearTimeout(boundaryTimer); boundaryTimer = null; }
+}
+// A pause must stop everything: the element, the ticker, a pending verse
+// boundary (which would otherwise resume playback) and the media session.
+function pausePlayback() {
+  clearBoundaryTimer();
+  try { el.pause(); } catch (e) {}
+  releaseWake();
+  S.playing = false; stopTicker();
+  setSession(false); renderPlayer();
+  counterAudio(false);
+}
 function stopAll(reason) {
+  clearBoundaryTimer();
   releaseWake();
   try { el.volume = 1; } catch (e) {}
   try { el.pause(); } catch (e) {}
   S.playing = false; S.stopAtEnd = false; stopTicker();
   setSession(false); renderPlayer();
+  counterAudio(false);
   if (reason) flash(t('finished'));
 }
 
@@ -545,11 +586,11 @@ function setSessionHandlers() {
   if (!('mediaSession' in navigator)) return;
   var ms = navigator.mediaSession;
   function h(name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} }
-  h('play', function () { playNow(); });
-  h('pause', function () { try { el.pause(); } catch (e) {} });
+  h('play', function () { userPaused = false; playNow(); });
+  h('pause', function () { userPaused = true; pausePlayback(); });
   h('nexttrack', function () { skip(1); });
   h('previoustrack', function () { skip(-1); });
-  h('stop', function () { stopAll(); });
+  h('stop', function () { userPaused = true; stopAll(); try { ms.playbackState = 'none'; } catch (e) {} });
 }
 
 // ---------- rendering ----------
@@ -824,14 +865,14 @@ function pickSurah(id) {
   var c = chapterInfo(id);
   S.chapter = id; S.from = 1; S.to = c.count || 1; rangeFrom = 1; rangeTo = S.to; S.cur = 1;
   S.ayahDone = 0; S.groupDone = 0; S.playingMs = 0; lastBoundary = '';
-  ready = false; pendingSeek = null; saveState();
+  ready = false; pendingSeek = null; seekTo = startOf(S.from); saveState();
   renderSurahs(''); renderRange(); renderPlayer(); openView('player');
   loadTrack(playWhenReady);
 }
 
 function pickReciter(id) {
   var was = S.playing;
-  S.reciter = id; ready = false; pendingSeek = null; data.audio = null; lastBoundary = '';
+  S.reciter = id; ready = false; pendingSeek = null; seekTo = startOf(S.cur); data.audio = null; lastBoundary = '';
   saveState(); renderReciters(); renderPlayer(); openView('player');
   loadTrack(function () { if (was) playWhenReady(); });
 }
@@ -845,7 +886,8 @@ function applyRange() {
   if (c && f > c) f = c;
   S.from = f; S.to = to; rangeFrom = f; rangeTo = to; S.cur = f; pendingSeek = null; S.ayahDone = 0; S.groupDone = 0; S.playingMs = 0; lastBoundary = '';
   saveState(); renderPlayer(); openView('player');
-  if (ready) { seek(startOf(f)); if (S.playing) resume(); }
+  seekTo = startOf(f);
+  if (ready) { applySeekTo(); if (S.playing) resume(); }
 }
 
 function saveSession() {
@@ -871,6 +913,9 @@ function applySession(s, autoplay) {
   S.stops = Object.assign({ ayah: false, range: false, surah: false, repeats: true, minutes: 0 }, s.stops || {});
   S.cur = s.from; S.ayahDone = 0; S.groupDone = 0; S.playingMs = 0; lastBoundary = '';
   ready = false; saveState(); renderPlayer(); openView('player');
+  // stop the outgoing surah and ask for playback once the new track's URL lands
+  try { if (el && !el.paused) el.pause(); } catch (e) {}
+  wantPlay = !!autoplay;
   loadTrack(function () { if (autoplay) playIfPaused(); });
 }
 
@@ -953,7 +998,12 @@ function init() {
   ensureEl();
   setSessionHandlers();
 
-  $('q-play').addEventListener('click', function () { unlock(); playNow(); });
+  $('q-play').addEventListener('click', function () {
+    unlock();
+    // one code path for both the on-screen button and the lock-screen controls
+    if (el && !el.paused && (el.currentSrc || el.src || '').indexOf('data:') !== 0) { userPaused = true; pausePlayback(); return; }
+    userPaused = false; playNow();
+  });
   $('q-prev').addEventListener('click', function () { skip(-1); });
   $('q-next').addEventListener('click', function () { skip(1); });
   if (!$('q-retry')) {

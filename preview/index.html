@@ -1065,6 +1065,18 @@ window.__tgReady.then(function () { (function () {
     document.addEventListener('visibilitychange', function () {
         if (silentKeep) { try { if (document.hidden) silentKeep.pause(); else if (state && state.snd) silentKeep.play().catch(function () {}); } catch (e) {} }
     });
+    // The Quran player silences these while it is playing: two live audio
+    // sessions make the iPhone lock-screen buttons act on the wrong one.
+    window.__misbahaCounterAudio = {
+        suspend: function () {
+            try { if (silentKeep) silentKeep.pause(); } catch (e) {}
+            try { if (actx && actx.state === 'running') actx.suspend(); } catch (e) {}
+        },
+        resume: function () {
+            try { if (actx && actx.state === 'suspended') actx.resume(); } catch (e) {}
+            try { if (silentKeep && !document.hidden && state && state.snd) silentKeep.play().catch(function () {}); } catch (e) {}
+        }
+    };
     function webClick() {
         if (!actx || actx.state !== 'running' || !buffers[curKey]) return false;
         try {
