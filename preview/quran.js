@@ -328,14 +328,14 @@ var stoppedAt = null;
 function detachSrc() {
   try { el.removeAttribute('src'); el.load(); } catch (e) {}
 }
-function hardStopEl() {
+function hardStopEl(hard) {
   try { if (el && isFinite(el.currentTime)) stoppedAt = el.currentTime; } catch (e) {}
   pauseEl();
-  // In the foreground pause() is enough and the source stays for a resume. While
-  // the page is hidden the platform can ignore a JS pause, so an automatic stop
-  // (ayah range, sleep timer) still takes the source out to be certain the sound
-  // ends.
-  if (document.hidden) detachSrc();
+  // A stop the listener asked for keeps the recitation in the element, so the
+  // platform can resume it from the lock screen. An automatic stop (ayah range,
+  // sleep timer, end of session) ends the session for good, so the source comes
+  // out and the silence is certain even where the platform ignores a JS pause.
+  if (hard) detachSrc();
 }
 // While the Quran player is running, the counter's Web Audio context and its
 // silent keep-alive clip stay quiet: two live audio sessions make the iPhone
@@ -529,7 +529,7 @@ function clearBoundaryTimer() {
 // boundary (which would otherwise resume playback) and the media session.
 function pausePlayback() {
   clearBoundaryTimer();
-  hardStopEl();
+  hardStopEl(false);
   releaseWake();
   S.playing = false; stopTicker();
   setSession(false); renderPlayer();
@@ -539,7 +539,7 @@ function stopAll(reason) {
   clearBoundaryTimer();
   releaseWake();
   try { el.volume = 1; } catch (e) {}
-  hardStopEl();
+  hardStopEl(true);
   S.playing = false; S.stopAtEnd = false; stopTicker();
   setSession(false); renderPlayer();
   counterAudio(false);
