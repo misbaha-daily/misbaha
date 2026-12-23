@@ -217,7 +217,7 @@ function ensureEl() {
     counterAudio(true);
     acquireWake();
     autoRetries = 0; showRetry(false);
-    S.playing = true; hideStatus(); startTicker(); setSession(true); renderPlayer();
+    S.playing = true; hideStatus(); startTicker(); setSession(true); setSessionPosition(true); renderPlayer();
   });
   el.addEventListener('pause', function () {
     if (!el.dataset.track) return;
@@ -226,12 +226,14 @@ function ensureEl() {
     savePos();
     releaseWake();
     S.playing = false; stopTicker(); setSession(false); renderPlayer();
-    // a pause we did not initiate (lock-screen button, Control Center, OS audio
-    // interruption) must stick: nothing may auto-resume it
+    // A pause we did not initiate (lock-screen button, Control Center, OS audio
+    // interruption) must stick: nothing may auto-resume it. The recitation stays
+    // in the element, so the platform can resume it from here when the listener
+    // taps play on the lock screen. Taking the source out is what left the
+    // v28/v31 build with nothing to resume.
     if (!selfPause && wasPlaying) {
       userPaused = true;
       try { if (isFinite(el.currentTime)) stoppedAt = el.currentTime; } catch (e) {}
-      detachSrc();
     }
     selfPause = false;
   });
@@ -306,18 +308,34 @@ var selfPause = false;
 function pauseEl() { selfPause = true; try { el.pause(); } catch (e) {} }
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v31';
-// Stop: the recitation is taken out of the element, which is the only thing that
-// actually silenced the phone. The position is kept so the in-app play resumes
-// where the listener stopped. After this the lock-screen play button has nothing
-// to resume; that is a known limit of this build, not an oversight.
+var BUILD = 'v32';
+// Root fix for the lock-screen stop and resume (why this build differs):
+// iOS runs the lock-screen / Control Center gesture through the Media Session.
+// While the page registers a 'pause' or 'play' action handler, WebKit hands the
+// gesture to that JS handler and does NOT act on the media element itself; a
+// page that is not in the foreground cannot reliably drive its element, which is
+// why a stop from the lock screen kept playing (v29), why taking the source out
+// was the only thing that silenced it (v28/v31), and why that build then had
+// nothing for the lock-screen play button to resume.
+// With no handler registered, WebKit runs the action on the element itself
+// (MediaSession::callActionHandler -> element->didReceiveRemoteControlCommand,
+// PauseCommand / PlayCommand / SeekToPlaybackPositionCommand), so the platform
+// pauses and resumes its own element even while the page is suspended.
+// This build therefore leaves play and pause to the platform, keeps the
+// recitation in the element, and uses JS only for the in-app buttons and for the
+// actions the platform has no default for (previous, next, stop).
 var stoppedAt = null;
 function detachSrc() {
   try { el.removeAttribute('src'); el.load(); } catch (e) {}
 }
 function hardStopEl() {
   try { if (el && isFinite(el.currentTime)) stoppedAt = el.currentTime; } catch (e) {}
-  pauseEl(); detachSrc();
+  pauseEl();
+  // In the foreground pause() is enough and the source stays for a resume. While
+  // the page is hidden the platform can ignore a JS pause, so an automatic stop
+  // (ayah range, sleep timer) still takes the source out to be certain the sound
+  // ends.
+  if (document.hidden) detachSrc();
 }
 // While the Quran player is running, the counter's Web Audio context and its
 // silent keep-alive clip stay quiet: two live audio sessions make the iPhone
@@ -597,7 +615,7 @@ function tick() {
   // throttled timer never loses time and a pause never counts.
   if (ct > lastCt && ct - lastCt < 5) S.playingMs += (ct - lastCt) * 1000;
   lastCt = ct;
-  if (!hidden) updateProgress(ct);
+  if (!hidden) { updateProgress(ct); setSessionPosition(false); }
   applyFade();
   // the sleep timer ends the session as soon as its time is up (the fade has
   // already brought the volume down), without waiting for the verse boundary.
@@ -608,6 +626,20 @@ function tick() {
   if (boundaryTimer) { clearTimeout(boundaryTimer); boundaryTimer = null; }
   var remain = end - ct;
   if (remain > 0 && remain < 3) boundaryTimer = setTimeout(tick, remain * 1000 + 20);
+}
+
+var lastPosState = 0;
+function setSessionPosition(force) {
+  if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState || !el) return;
+  var now = Date.now();
+  if (!force && now - lastPosState < 1000) return;
+  lastPosState = now;
+  try {
+    var d = el.duration;
+    if (!isFinite(d) || d <= 0) return;
+    var pos = Math.max(0, Math.min(el.currentTime || 0, d));
+    navigator.mediaSession.setPositionState({ duration: d, position: pos, playbackRate: el.playbackRate || 1 });
+  } catch (e) {}
 }
 
 function setSessionMeta() {
@@ -632,8 +664,10 @@ function setSessionHandlers() {
   if (!('mediaSession' in navigator)) return;
   var ms = navigator.mediaSession;
   function h(name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} }
-  h('play', function () { userPaused = false; playNow(); });
-  h('pause', function () { userPaused = true; pausePlayback(); });
+  // 'play' and 'pause' are deliberately not registered: the platform's own
+  // action on the element is the only one that works while the page is
+  // suspended (see the note at BUILD). The element's play/pause events keep the
+  // UI, the session state and the saved position in sync either way.
   h('nexttrack', function () { skip(1); });
   h('previoustrack', function () { skip(-1); });
   h('stop', function () { userPaused = true; stopAll(); try { ms.playbackState = 'none'; } catch (e) {} });
@@ -1176,10 +1210,18 @@ function init() {
     if (hidden) {
       savePos();
       stopTicker();                 // no polling while the page is in the background
-    } else if (S.playing) {
-      startTicker();
-      renderPlayer();
+      return;
     }
+    // The platform may have started or stopped playback from the lock screen
+    // while the page was hidden, and its events can arrive late: take the
+    // element as the truth before drawing anything.
+    if (el && el.dataset.track) {
+      var live = !el.paused;
+      if (live !== !!S.playing) { S.playing = live; setSession(live); }
+      if (live) userPaused = false;
+    }
+    if (S.playing) { startTicker(); setSessionPosition(true); }
+    renderPlayer();
   });
 
   var saved = read('pos.v1');
