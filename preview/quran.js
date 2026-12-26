@@ -327,7 +327,7 @@ function loadTrack(then) {
 var trackSrc = null, wantPlay = false, seekTo = null, counterAudioOff = false;
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v38';
+var BUILD = 'v39';
 // v33: rebuilt to the design Mohammed set out on 2026-12-25 (app chat).
 // One HTMLAudioElement for the whole session. A manual stop is a direct
 // pause(): the source stays in the element and load() is never called on stop,
@@ -806,7 +806,10 @@ function renderPlayer() {
     bits.push(t('rep') + ' ' + Math.min(S.groupDone + 1, S.repeat) + ' ' + t('of') + ' ' + S.repeat);
     bits.push(t('left') + ' ' + Math.max(0, S.repeat - S.groupDone - 1));
   }
-  bits.push(t('verseOf') + ' ' + S.cur + (rangeLen > 1 ? ' ' + t('of') + ' ' + rangeLen : ''));
+  // say how big the whole surah is, so "verse 1 of 5" cannot be mistaken for the whole surah
+  var surahLen = chapterInfo(S.chapter).count || 0;
+  bits.push(t('verseOf') + ' ' + S.cur + (rangeLen > 1 ? ' ' + t('of') + ' ' + rangeLen : '') +
+    (surahLen && rangeLen < surahLen ? ' · ' + surahLen + ' ' + t('ayahs') : ''));
   $('q-rep-info').textContent = bits.join(' · ');
   $('q-play').textContent = S.playing ? '❚❚' : '▶';
   $('q-play').setAttribute('aria-label', S.playing ? t('pause') : t('play'));

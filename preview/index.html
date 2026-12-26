@@ -146,6 +146,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
     box-shadow: 0 3px 14px rgba(201, 162, 75, .35);
 }
 .icon-btn.on { color: var(--gold-hi); border-color: var(--gold); }
+.gear-btn { position: relative; }
+.gear-btn .gear-dot { display: none; position: absolute; top: 7px; inset-inline-end: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-hi); box-shadow: 0 0 6px rgba(240,215,140,.8); }
+.gear-btn.sound-on .gear-dot { display: block; }
 .icon-btn svg { width: 20px; height: 20px; }
 
 /* dhikr card */
@@ -561,7 +564,7 @@ body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body
 /* short screens (iPhone SE and smaller): keep the dhikr block from crowding the counter */
 @media (max-height: 720px) {
     .app { padding-top: calc(6px + var(--safe-top)); padding-bottom: calc(6px + var(--safe-bottom)); }
-    .dhikr-zone { margin-top: 8px; min-height: 0; }
+    .dhikr-zone { margin-top: 14px; min-height: 0; }
     .dhikr-text { font-size: 22px; line-height: 1.4; }
     .dhikr-sub { margin-top: 2px; }
     .dhikr-actions .dhikr-switch { padding: 7px 12px; min-height: 34px; font-size: 12px; }
@@ -629,8 +632,9 @@ body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M12 3v13" /><path d="m7 8 5-5 5 5" /></svg>
                 </button>
                 <button class="icon-btn lang-btn" id="btn-lang" aria-label="English">EN</button>
-                <button class="icon-btn" id="btn-settings" aria-label="الصوت" data-i18n-aria="sound">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19z" /><path d="M15.5 9.2a4 4 0 0 1 0 5.6" /><path d="M18.4 6.6a8 8 0 0 1 0 10.8" /></svg>
+                <button class="icon-btn gear-btn" id="btn-settings" aria-label="الإعدادات" data-i18n-aria="settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10 3.05V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" /></svg>
+                    <span class="gear-dot" id="gear-dot" aria-hidden="true"></span>
                 </button>
                 <button class="icon-btn" id="btn-info" aria-label="عن التطبيق" data-i18n-aria="about">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="7.8" r="0.6" fill="currentColor" /></svg>
@@ -1144,7 +1148,7 @@ window.__tgReady.then(function () { (function () {
             changeDhikr: 'تغيير الذِّكر', chooseDhikr: 'اختر الذِّكر', tapToCount: 'المس للعدّ',
             fridayEntryTitle: 'تذكيرات الجمعة', fridayEntrySub: 'سورة الكهف · الصلاة على النبي ﷺ', fridayEntryAria: 'فتح تذكيرات الجمعة',
             roundGoal: 'الجولة ', goalSep: ' · الهدف ', noCount: 'بلا عدد', noCountRound: 'ذِكرٌ بلا عدد',
-            remaining: 'المتبقي ', undo: 'تراجع', resetHold: 'تصفير (اضغط مطوّلًا)', resetQ: 'تصفير العداد؟', resetYes: 'تصفير', cancel: 'إلغاء',
+            remaining: 'المتبقي ', undo: 'تراجع', resetHold: 'تصفير (اضغط مطوّلًا)', resetQ: 'تصفير العداد؟', resetYes: 'تصفير', cancel: 'إلغاء', targetQ: 'تغيير الهدف؟ تبدأ الجولة من جديد.',
             blessing: 'تَقَبَّلَ اللَّهُ ✦', goalDone: 'أتممت الهدف', linkCopied: 'نُسِخَ الرابط',
             today: 'اليوم', total: 'المجموع', streak: 'أيام متتالية', thisMonth: 'هذا الشهر', sessions: 'الجلسات',
             noSessions: 'لا جلسات بعد', now: 'الآن', yesterday: 'أمس',
@@ -1160,7 +1164,7 @@ window.__tgReady.then(function () { (function () {
             changeDhikr: 'Change dhikr', chooseDhikr: 'Choose a dhikr', tapToCount: 'Tap to count',
             fridayEntryTitle: 'Friday reminders', fridayEntrySub: 'Surah Al-Kahf · Salawat on the Prophet', fridayEntryAria: 'Open Friday reminders',
             roundGoal: 'Round ', goalSep: ' · Goal ', noCount: 'No limit', noCountRound: 'Counting freely',
-            remaining: 'Left: ', undo: 'Undo', resetHold: 'Reset (hold)', resetQ: 'Reset the counter?', resetYes: 'Reset', cancel: 'Cancel',
+            remaining: 'Left: ', undo: 'Undo', resetHold: 'Reset (hold)', resetQ: 'Reset the counter?', resetYes: 'Reset', cancel: 'Cancel', targetQ: 'Change the goal? This round starts over.',
             blessing: 'Taqabbal Allah ✦', goalDone: 'Goal complete', linkCopied: 'Link copied',
             today: 'Today', total: 'Total', streak: 'Day streak', thisMonth: 'This month', sessions: 'Sessions',
             noSessions: 'No sessions yet', now: 'Now', yesterday: 'Yesterday',
@@ -1253,6 +1257,7 @@ window.__tgReady.then(function () { (function () {
         $('btn-vib').classList.toggle('on', !!state.vib);
         $('btn-vib').setAttribute('aria-pressed', String(!!state.vib));
         $('vib-state').textContent = state.vib ? T('on') : T('off');
+        var gb = $('btn-settings'); if (gb) gb.classList.toggle('sound-on', !!state.snd);
         $('theme-state').textContent = theme === 'light' ? T('light') : T('dark');
         Array.from(document.querySelectorAll('[data-sound]')).forEach(function(b) { b.setAttribute('aria-checked',String(b.getAttribute('data-sound') === soundChoice)); });
         var chips = $('targets').children;
@@ -1493,18 +1498,41 @@ window.__tgReady.then(function () { (function () {
         resetFillEl.style.transform = 'scaleX(0)';
     }
     var resetConfirmTimer = null;
+    var pendingTarget = null;          // a goal change waiting for confirmation
     function hideResetConfirm() {
         if (resetConfirmTimer) { clearTimeout(resetConfirmTimer); resetConfirmTimer = null; }
         var el = document.getElementById('reset-confirm');
         if (el) el.classList.remove('show');
+        pendingTarget = null;
+        var q = document.getElementById('reset-confirm-q');
+        if (q) q.textContent = T('resetQ');
     }
     function askReset() {
         var el = document.getElementById('reset-confirm');
         if (!el) return;
+        pendingTarget = null;
+        var q = document.getElementById('reset-confirm-q');
+        if (q) q.textContent = T('resetQ');
         el.classList.add('show');
         buzz('warn');
         if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
         resetConfirmTimer = setTimeout(hideResetConfirm, 6000);
+    }
+    function askTarget(t) {
+        var el = document.getElementById('reset-confirm');
+        if (!el) return;
+        pendingTarget = t;
+        var q = document.getElementById('reset-confirm-q');
+        if (q) q.textContent = T('targetQ');
+        el.classList.add('show');
+        buzz('warn');
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(hideResetConfirm, 6000);
+    }
+    function applyTarget(t) {
+        if (ready && state.count > 0) logSession(state.dhikr, state.count);
+        update({ target: t, count: 0, round: 1 });
+        buzz('tap');
     }
     function doReset() {
         hideResetConfirm();
@@ -1519,7 +1547,11 @@ window.__tgReady.then(function () { (function () {
     document.addEventListener('click', function (e) {
         var t = e.target;
         if (!t || !t.closest) return;
-        if (t.closest('#reset-confirm-yes')) { e.preventDefault(); doReset(); }
+        if (t.closest('#reset-confirm-yes')) {
+            e.preventDefault();
+            if (pendingTarget !== null) { var tg = pendingTarget; pendingTarget = null; hideResetConfirm(); applyTarget(tg); }
+            else doReset();
+        }
         else if (t.closest('#reset-confirm-no')) { e.preventDefault(); hideResetConfirm(); }
     });
 
@@ -1554,7 +1586,12 @@ window.__tgReady.then(function () { (function () {
         b.type = 'button';
         b.className = 'chip';
         b.textContent = t === 0 ? T('noCount') : String(t);
-        b.addEventListener('click', function () { if (ready && state.count > 0) logSession(state.dhikr, state.count); update({ target: t, count: 0, round: 1 }); buzz('tap'); });
+        b.addEventListener('click', function () {
+            if (t === state.target) return;
+            // a new goal wipes the current round: ask first when there is something to lose
+            if (ready && state.count > 0) { askTarget(t); return; }
+            applyTarget(t);
+        });
         $('targets').appendChild(b);
     });
 
@@ -1738,7 +1775,7 @@ window.__tgReady.then(function () { (function () {
     </div>
 <script>window.MISBAHA_ASSETS="../";</script>
 <script src="./reciters.js?v=1" defer></script>
-<script src="./quran.js?v=31" defer></script>
+<script src="./quran.js?v=32" defer></script>
 <script src="./quran-offline.js?v=8" defer></script>
 <script>
 // reminders.js reads window.Telegram once at load, so it must wait for __tgReady.
