@@ -149,7 +149,11 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .icon-btn svg { width: 20px; height: 20px; }
 
 /* dhikr card */
-.dhikr-zone { margin-top: 22px; text-align: center; min-height: 72px; display: flex; flex-direction: column; justify-content: center; }
+.app { max-width: 720px; margin-inline: auto; }
+.dhikr-zone { margin-top: 22px; text-align: center; min-height: 72px; display: flex; flex-direction: column; justify-content: center; flex: 0 0 auto; }
+/* the dhikr block must never be squeezed: a long dhikr or a long translation used to
+   overflow and print the source line on top of the Change dhikr button and the chips */
+.dhikr-zone > * { flex: 0 0 auto; }
 .dhikr-text {
     font-family: 'Amiri', serif;
     font-size: 28px; line-height: 1.5;
@@ -232,8 +236,11 @@ header { display: flex; align-items: center; justify-content: space-between; gap
     100% { box-shadow: 0 18px 45px rgba(0, 0, 0, .5), 0 0 0 rgba(240, 215, 140, 0); }
 }
 .blessing {
-    position: absolute; top: -34px; left: 50%;
+    /* keep the round-complete banner inside the counter's own space: at -34px it
+       printed over the Friday card on desktop */
+    position: absolute; top: 6px; left: 50%;
     transform: translateX(-50%) translateY(6px);
+    z-index: 2;
     font-family: 'Amiri', serif; font-size: 21px; color: var(--gold-hi);
     opacity: 0; pointer-events: none; white-space: nowrap;
     transition: opacity .35s, transform .35s;
@@ -487,7 +494,8 @@ body.theme-light { background: #f4ecd7; }
     font: inherit; font-size: 15px; cursor: pointer; min-height: 52px;
     box-sizing: border-box; margin-top: 10px;
 }
-.set-row .set-state { color: var(--cream-dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.set-row .set-state { color: var(--cream-dim); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: end; }
+.set-row > span:first-child { flex: 1 1 auto; min-width: 0; text-align: start; }
 .set-row.on { border-color: var(--gold-hi); color: var(--gold-hi); }
 .set-label { font-size: 12.5px; font-weight: 700; color: var(--gold); margin: 16px 2px 0; }
 .custom-goal-row { display: flex; gap: 8px; margin-top: 10px; }
@@ -539,9 +547,15 @@ body.theme-light { background: #f4ecd7; }
 .info-body a { color: var(--gold-hi); }
 .info-body .faq-q { font-weight: 700; color: var(--cream); margin-top: 12px; }
 .info-lang[hidden] { display: none; }
-.reset-confirm { position: fixed; left: 50%; transform: translateX(-50%) translateY(140%); bottom: calc(148px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 14px; background: #0e2029; border: 1px solid rgba(201,162,75,.5); box-shadow: 0 10px 30px rgba(0,0,0,.45); color: var(--cream); font-size: 14px; transition: transform .18s ease, opacity .18s ease; opacity: 0; pointer-events: none; }
+.reset-confirm { position: fixed; left: 50%; transform: translateX(-50%) translateY(140%); bottom: calc(148px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 14px; background: #0e2029; border: 1px solid rgba(201,162,75,.5); box-shadow: 0 10px 30px rgba(0,0,0,.45); color: #f3ead3; font-size: 14px; transition: transform .18s ease, opacity .18s ease; opacity: 0; pointer-events: none; }
 .reset-confirm.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
-.reset-confirm button { font: inherit; font-size: 13px; padding: 9px 14px; min-height: 38px; border-radius: 11px; cursor: pointer; border: 1px solid rgba(201,162,75,.4); background: transparent; color: var(--cream); }
+.reset-confirm button { font: inherit; font-size: 13px; padding: 9px 14px; min-height: 38px; border-radius: 11px; cursor: pointer; border: 1px solid rgba(201,162,75,.4); background: transparent; color: inherit; }
+/* light theme: the toast used the dark surface with a colour that flips dark in
+   light mode, so the text was dark on dark */
+body.theme-light .reset-confirm { background: #fffaf0; border-color: rgba(124,98,31,.55); color: #2b3a41; box-shadow: 0 10px 26px rgba(124,98,31,.25); }
+body.theme-light .reset-confirm button { border-color: rgba(124,98,31,.45); color: #2b3a41; }
+/* never float over an open sheet */
+body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body:has(.sound-open) .reset-confirm, body:has(.info-open) .reset-confirm, body:has(.reminder-open) .reset-confirm { display: none; }
 .reset-confirm .rc-yes { background: linear-gradient(135deg, var(--gold-hi), var(--gold)); color: #201a0b; border-color: var(--gold); font-weight: 700; }
 .reminder-note { font-size: 12.5px; line-height: 1.8; color: var(--cream-dim); border-inline-start: 2px solid rgba(201,162,75,.45); padding-inline-start: 9px; margin: 10px 0 4px; }
 /* short screens (iPhone SE and smaller): keep the dhikr block from crowding the counter */
@@ -778,7 +792,7 @@ body.theme-light { background: #f4ecd7; }
               <h3>طريقة الاستخدام</h3>
               <ul>
                 <li>اختر الذِّكر من زر «تغيير الذِّكر».</li>
-                <li>حدِّد هدفك: 33 أو 100 أو 1000 أو بلا عدد.</li>
+                <li>حدِّد هدفك: 33 أو 100 أو 500 أو 1000 أو بلا عدد.</li>
                 <li>المس الدائرة للعدّ.</li>
                 <li>للتراجع استخدم زر التراجع، وللتصفير اضغط عليه مطوّلًا.</li>
               </ul>
@@ -789,7 +803,7 @@ body.theme-light { background: #f4ecd7; }
               <h3>How to use it</h3>
               <ul>
                 <li>Pick a dhikr with the “Change dhikr” button.</li>
-                <li>Set a goal: 33, 100, 1000 or no limit.</li>
+                <li>Set a goal: 33, 100, 500, 1000 or no limit.</li>
                 <li>Tap the circle to count.</li>
                 <li>To undo, use Undo. To reset, press and hold the reset button.</li>
               </ul>
@@ -865,9 +879,9 @@ body.theme-light { background: #f4ecd7; }
                 <button type="button" class="q-seg active" id="q-mode-group">تكرار المجموعة</button>
                 <button type="button" class="q-seg" id="q-mode-ayah">تكرار كل آية</button>
               </div>
-              <div class="q-label">عدد التكرار</div>
+              <div class="q-label" id="q-h-repeat-count">عدد التكرار</div>
               <div class="q-counts" id="q-counts"></div>
-              <div class="q-label">الإيقاف التلقائي</div>
+              <div class="q-label" id="q-h-stop">الإيقاف التلقائي</div>
               <button type="button" class="set-row" id="q-stop-ayah" aria-pressed="false"><span>بعد انتهاء الآية</span></button>
               <button type="button" class="set-row" id="q-stop-range" aria-pressed="false"><span>بعد انتهاء المقطع</span></button>
               <button type="button" class="set-row" id="q-stop-surah" aria-pressed="false"><span>بعد انتهاء السورة</span></button>
@@ -1130,13 +1144,13 @@ window.__tgReady.then(function () { (function () {
             changeDhikr: 'تغيير الذِّكر', chooseDhikr: 'اختر الذِّكر', tapToCount: 'المس للعدّ',
             fridayEntryTitle: 'تذكيرات الجمعة', fridayEntrySub: 'سورة الكهف · الصلاة على النبي ﷺ', fridayEntryAria: 'فتح تذكيرات الجمعة',
             roundGoal: 'الجولة ', goalSep: ' · الهدف ', noCount: 'بلا عدد', noCountRound: 'ذِكرٌ بلا عدد',
-            remaining: 'المتبقي ', undo: 'تراجع', resetHold: 'تصفير (اضغط مطوّلًا)',
+            remaining: 'المتبقي ', undo: 'تراجع', resetHold: 'تصفير (اضغط مطوّلًا)', resetQ: 'تصفير العداد؟', resetYes: 'تصفير', cancel: 'إلغاء',
             blessing: 'تَقَبَّلَ اللَّهُ ✦', goalDone: 'أتممت الهدف', linkCopied: 'نُسِخَ الرابط',
             today: 'اليوم', total: 'المجموع', streak: 'أيام متتالية', thisMonth: 'هذا الشهر', sessions: 'الجلسات',
             noSessions: 'لا جلسات بعد', now: 'الآن', yesterday: 'أمس',
             vibration: 'الاهتزاز', theme: 'الوضع', dark: 'الليلي', light: 'النهاري', on: 'مفعّل', off: 'متوقف',
             sound: 'الصوت', sndSoft: 'ناعم', sndDrop: 'قطرة', sndBell: 'رنين', sndOff: 'صامت',
-            customGoal: 'هدف مخصص', customGoalPh: 'مثال: 500', set: 'تعيين',
+            customGoal: 'هدف مخصص', customGoalPh: 'مثال: 500', set: 'تعيين', customPh: 'اكتب الذكر', customAria: 'نص الذكر', customCountPh: 'العدد', customCountAria: 'عدد الذكر', add: 'إضافة',
             shareSystem: 'مشاركة', copyLink: 'نسخ الرابط',
             shareText: 'مِسْبَحَة - مسبحة إلكترونية: اختر الذِّكر، حدِّد هدفك، والمس الدائرة للعدّ:',
             count: 'عدّ', quranTitle: 'القرآن الكريم', quranListen: 'استماع'
@@ -1146,13 +1160,13 @@ window.__tgReady.then(function () { (function () {
             changeDhikr: 'Change dhikr', chooseDhikr: 'Choose a dhikr', tapToCount: 'Tap to count',
             fridayEntryTitle: 'Friday reminders', fridayEntrySub: 'Surah Al-Kahf · Salawat on the Prophet', fridayEntryAria: 'Open Friday reminders',
             roundGoal: 'Round ', goalSep: ' · Goal ', noCount: 'No limit', noCountRound: 'Counting freely',
-            remaining: 'Left: ', undo: 'Undo', resetHold: 'Reset (hold)',
+            remaining: 'Left: ', undo: 'Undo', resetHold: 'Reset (hold)', resetQ: 'Reset the counter?', resetYes: 'Reset', cancel: 'Cancel',
             blessing: 'Taqabbal Allah ✦', goalDone: 'Goal complete', linkCopied: 'Link copied',
             today: 'Today', total: 'Total', streak: 'Day streak', thisMonth: 'This month', sessions: 'Sessions',
             noSessions: 'No sessions yet', now: 'Now', yesterday: 'Yesterday',
             vibration: 'Vibration', theme: 'Theme', dark: 'Dark', light: 'Light', on: 'On', off: 'Off',
             sound: 'Sound', sndSoft: 'Soft', sndDrop: 'Drop', sndBell: 'Bell', sndOff: 'Muted',
-            customGoal: 'Custom goal', customGoalPh: 'e.g. 500', set: 'Set',
+            customGoal: 'Custom goal', customGoalPh: 'e.g. 500', set: 'Set', customPh: 'Type the dhikr', customAria: 'Dhikr text', customCountPh: 'Count', customCountAria: 'Dhikr count', add: 'Add',
             shareSystem: 'Share', copyLink: 'Copy link',
             shareText: 'Misbaha - an electronic tasbih: pick a dhikr, set a goal, and tap the circle to count:',
             count: 'Count', quranTitle: 'Quran', quranListen: 'Listen'
@@ -1181,6 +1195,9 @@ window.__tgReady.then(function () { (function () {
             ? 'مِسْبَحَة | عداد التسبيح والأذكار أونلاين - Misbaha, Online Tasbih & Dhikr Counter'
             : 'Misbaha | Online Tasbih & Dhikr Counter - مسبحة إلكترونية';
         Array.from(document.querySelectorAll('[data-i18n]')).forEach(function (el) { el.textContent = T(el.getAttribute('data-i18n')); });
+        var rq = document.getElementById('reset-confirm-q'); if (rq) rq.textContent = T('resetQ');
+        var ry = document.getElementById('reset-confirm-yes'); if (ry) ry.textContent = T('resetYes');
+        var rn = document.getElementById('reset-confirm-no'); if (rn) rn.textContent = T('cancel');
         Array.from(document.querySelectorAll('[data-i18n-aria]')).forEach(function (el) { el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria'))); });
         Array.from(document.querySelectorAll('[data-i18n-ph]')).forEach(function (el) { el.setAttribute('placeholder', T(el.getAttribute('data-i18n-ph'))); });
         $('btn-lang').textContent = isAr ? 'EN' : 'ع';
@@ -1231,7 +1248,7 @@ window.__tgReady.then(function () { (function () {
         var dhikr = ADHKAR[state.dhikr] || ADHKAR[0];
         dhikrTextEl.textContent = dhikr.ar;
         dhikrTextEl.style.fontSize = dhikr.ar.length > 45 ? '21px' : '28px';
-        $('dhikr-meaning').textContent = lang === 'en' ? (dhikr.name + ' - ' + dhikr.meaning) : '';
+        $('dhikr-meaning').textContent = lang === 'en' ? (dhikr.meaning ? dhikr.name + ' - ' + dhikr.meaning : dhikr.name) : '';
         $('dhikr-src').textContent = lang === 'en' ? dhikr.src : dhikr.srcAr;
         $('btn-vib').classList.toggle('on', !!state.vib);
         $('btn-vib').setAttribute('aria-pressed', String(!!state.vib));
@@ -1247,7 +1264,7 @@ window.__tgReady.then(function () { (function () {
         for (var j = 0; j < items.length; j++) {
             items[j].className = 'dhikr-item' + (j === state.dhikr ? ' sel' : '');
             var dd = ADHKAR[j];
-            items[j].querySelector('.d-meta').textContent = lang === 'en' ? dd.name + ' - ' + dd.meaning : '';
+            items[j].querySelector('.d-meta').textContent = lang === 'en' ? (dd.meaning ? dd.name + ' - ' + dd.meaning : dd.name) : '';
             items[j].querySelector('.d-src').textContent = lang === 'en' ? dd.src : dd.srcAr;
         }
         Array.from(document.querySelectorAll('#dhikr-list .cat-head')).forEach(function (h) { h.textContent = CATS[+h.getAttribute('data-cat')][lang]; });
@@ -1598,19 +1615,19 @@ window.__tgReady.then(function () { (function () {
         var txt = document.createElement('input');
         txt.type = 'text';
         txt.id = 'custom-dhikr-text';
-        txt.placeholder = 'اكتب الذكر';
-        txt.setAttribute('aria-label', 'نص الذكر');
+        txt.placeholder = T('customPh');
+        txt.setAttribute('aria-label', T('customAria'));
         var num = document.createElement('input');
         num.type = 'number';
         num.id = 'custom-dhikr-count';
         num.min = '1';
         num.inputMode = 'numeric';
-        num.placeholder = 'العدد';
-        num.setAttribute('aria-label', 'عدد الذكر');
+        num.placeholder = T('customCountPh');
+        num.setAttribute('aria-label', T('customCountAria'));
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.id = 'custom-dhikr-add';
-        btn.textContent = 'إضافة';
+        btn.textContent = T('add');
         wrap.append(txt, num, btn);
         $('dhikr-list').appendChild(wrap);
 
@@ -1715,13 +1732,13 @@ window.__tgReady.then(function () { (function () {
 })(); });
 </script>
     <div class="reset-confirm" id="reset-confirm" role="group" aria-labelledby="reset-confirm-q">
-        <span id="reset-confirm-q">تصفير العداد؟</span>
-        <button type="button" class="rc-yes" id="reset-confirm-yes">تصفير</button>
-        <button type="button" class="rc-no" id="reset-confirm-no">إلغاء</button>
+        <span id="reset-confirm-q" data-i18n="resetQ">تصفير العداد؟</span>
+        <button type="button" class="rc-yes" id="reset-confirm-yes" data-i18n="resetYes">تصفير</button>
+        <button type="button" class="rc-no" id="reset-confirm-no" data-i18n="cancel">إلغاء</button>
     </div>
 <script>window.MISBAHA_ASSETS="../";</script>
 <script src="./reciters.js?v=1" defer></script>
-<script src="./quran.js?v=30" defer></script>
+<script src="./quran.js?v=31" defer></script>
 <script src="./quran-offline.js?v=8" defer></script>
 <script>
 // reminders.js reads window.Telegram once at load, so it must wait for __tgReady.

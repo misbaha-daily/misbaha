@@ -123,7 +123,8 @@
 
 /* --- small screens: keep the player one calm column, no crowding --- */
 #q-retry[hidden] { display: none !important; }
-.q-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.q-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.q-actions .dhikr-switch { flex: 0 1 auto; }
 .q-actions .dhikr-switch {
     margin: 0; padding: 8px 6px; min-height: 38px; font-size: 12.5px;
     justify-content: center; text-align: center; width: 100%;

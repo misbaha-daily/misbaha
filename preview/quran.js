@@ -39,7 +39,7 @@ var QS = {
     sleepNote: 'اضغط تشغيل، واقفل الشاشة. سيتوقف الصوت بعد اكتمال العدد المحدد.',
     noVerse: 'اختر سورة للبدء', verseOf: 'الآية', total: 'الإجمالي', all: 'الكل',
     minuteShort: 'د', hourShort: 'س', saving: 'جارٍ الحفظ…', saved: 'تم الحفظ',
-    delConfirm: 'حذف الجلسة؟', unknownReciter: 'قارئ', minutes: 'دقائق', dlOffline: 'تحميل للاستماع دون إنترنت', loadedQuran: 'القرآن المحمّل'
+    delConfirm: 'حذف الجلسة؟', unknownReciter: 'قارئ', minutes: 'دقائق', repeatCountLabel: 'عدد التكرار', dlOffline: 'تحميل للاستماع دون إنترنت', loadedQuran: 'القرآن المحمّل'
   },
   en: {
     title: 'Quran', listen: 'Listen', surahs: 'Surahs', reciter: 'Reciter',
@@ -60,7 +60,7 @@ var QS = {
     sleepNote: 'Press play and lock the screen. Playback stops when the count is complete.',
     noVerse: 'Pick a surah to start', verseOf: 'Verse', total: 'Total', all: 'All',
     minuteShort: 'm', hourShort: 'h', saving: 'Saving…', saved: 'Saved',
-    delConfirm: 'Delete this session?', unknownReciter: 'Reciter', minutes: 'minutes', dlOffline: 'Download for offline listening', loadedQuran: 'Downloaded Quran'
+    delConfirm: 'Delete this session?', unknownReciter: 'Reciter', minutes: 'minutes', repeatCountLabel: 'Repeat count', dlOffline: 'Download for offline listening', loadedQuran: 'Downloaded Quran'
   }
 };
 
@@ -327,7 +327,7 @@ function loadTrack(then) {
 var trackSrc = null, wantPlay = false, seekTo = null, counterAudioOff = false;
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v37';
+var BUILD = 'v38';
 // v33: rebuilt to the design Mohammed set out on 2026-12-25 (app chat).
 // One HTMLAudioElement for the whole session. A manual stop is a direct
 // pause(): the source stays in the element and load() is never called on stop,
@@ -1138,6 +1138,7 @@ function applyStrings() {
     // left them in Arabic)
     'q-open-surahs': 'surahs', 'q-open-range': 'ayat', 'q-open-reciter': 'reciter',
     'q-open-repeat': 'repeat', 'q-open-sleep': 'sleep', 'q-open-sessions': 'sessions',
+    'q-h-repeat-count': 'repeatCountLabel', 'q-h-stop': 'stopTitle',
     'qo-dl': 'dlOffline', 'qo-mgr': 'loadedQuran'
   };
   Object.keys(map).forEach(function (id) {
@@ -1156,6 +1157,12 @@ function applyStrings() {
   if (page) { page.dir = ar ? 'rtl' : 'ltr'; page.lang = ar ? 'ar' : 'en'; }
   $('q-ayah-text').dir = 'rtl';
   $('q-ayah-text').lang = 'ar';
+  // the wake-lock, download and retry labels are built in JS, so they need the
+  // new language too
+  renderWake(); renderDownload(); showRetry(!$('q-retry') || !$('q-retry').hidden);
+  // the player's step arrows follow the reading direction
+  if ($('q-prev')) $('q-prev').textContent = ar ? '\u203a' : '\u2039';
+  if ($('q-next')) $('q-next').textContent = ar ? '\u2039' : '\u203a';
   renderSurahs($('q-search') ? $('q-search').value : '');
   renderReciters(); renderRange(); renderRepeat(); renderSessions(); renderPlayer();
 }
