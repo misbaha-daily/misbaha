@@ -327,7 +327,7 @@ function loadTrack(then) {
 var trackSrc = null, wantPlay = false, seekTo = null, counterAudioOff = false;
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v35';
+var BUILD = 'v36';
 // v33: rebuilt to the design Mohammed set out on 2026-12-25 (app chat).
 // One HTMLAudioElement for the whole session. A manual stop is a direct
 // pause(): the source stays in the element and load() is never called on stop,

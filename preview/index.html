@@ -419,6 +419,8 @@ button:disabled {opacity:.5;cursor:wait}
 .sessions-empty { font-size: 13.5px; color: var(--cream-dim); text-align: center; padding: 18px 0 6px; }
 /* light theme: cream and gold, same identity */
 body.theme-light { background: #f4ecd7; }
+    /* light theme: the gold round line was too pale on cream (3.0:1); this is 4.9:1 */
+    body.theme-light .pad .rounds { color: #7d6220; }
 .misbaha.light {
     --bg-deep: #f4ecd7;
     --bg: #faf4e4;
@@ -1719,7 +1721,7 @@ window.__tgReady.then(function () { (function () {
     </div>
 <script>window.MISBAHA_ASSETS="../";</script>
 <script src="./reciters.js?v=1" defer></script>
-<script src="./quran.js?v=28" defer></script>
+<script src="./quran.js?v=29" defer></script>
 <script src="./quran-offline.js?v=8" defer></script>
 <script>
 // reminders.js reads window.Telegram once at load, so it must wait for __tgReady.
