@@ -132,6 +132,13 @@ function loadChapters() {
 
 function loadReciters() {
   if (reciters.length) return Promise.resolve(reciters);
+  // The reciter list lives in reciters.js, apart from whatever serves the audio,
+  // so a new source or a new reciter never touches the player.
+  var reg = window.MISBAHA_RECITERS;
+  if (reg && reg.list && reg.list.length) {
+    reciters = reg.list.map(function (x) { return { id: x.id, ar: x.ar, en: x.en, style: x.style || '' }; });
+    return Promise.resolve(reciters);
+  }
   var c = cached('reciters');
   if (c && c.length) { reciters = c; return Promise.resolve(reciters); }
   return getJSON(API + 'resources/recitations?language=ar').then(function (j) {
@@ -161,13 +168,25 @@ function loadAudio(r, ch) {
   if (audio[key]) return Promise.resolve(audio[key]);
   var c = cached('a' + key);
   if (c && c.url) { audio[key] = c; return Promise.resolve(c); }
-  return getJSON(API + 'chapter_recitations/' + r + '/' + ch + '?segments=true').then(function (j) {
-    var f = j.audio_file || {};
-    if (!f.audio_url) throw new Error('no audio');
-    var ts = (f.timestamps || []).map(function (x) {
-      return { v: parseInt(String(x.verse_key).split(':')[1], 10), from: x.timestamp_from, to: x.timestamp_to };
+  // Audio comes through the reciter registry when it is present: the registry
+  // owns which source is used and how its response is read, the player only ever
+  // receives { url, ts }.
+  var src = (window.MISBAHA_RECITERS && window.MISBAHA_RECITERS.audioFor) ? window.MISBAHA_RECITERS.audioFor(r, ch) : null;
+  var reqUrl = src ? src.url : (API + 'chapter_recitations/' + r + '/' + ch + '?segments=true');
+  return getJSON(reqUrl).then(function (j) {
+    var norm;
+    if (src) norm = src.normalize(j);
+    else {
+      var f = (j && j.audio_file) || {};
+      norm = f.audio_url ? { url: f.audio_url, segments: (f.timestamps || []).map(function (x) {
+        return { verse: parseInt(String(x.verse_key).split(':')[1], 10), from: x.timestamp_from, to: x.timestamp_to };
+      }) } : null;
+    }
+    if (!norm || !norm.url) throw new Error('no audio');
+    var ts = (norm.segments || []).map(function (x) {
+      return { v: x.verse, from: x.from, to: x.to };
     }).sort(function (a, b) { return a.from - b.from; });
-    var rec = { url: f.audio_url, ts: ts };
+    var rec = { url: norm.url, ts: ts };
     audio[key] = rec; put('a' + key, rec);
     return rec;
   });
@@ -308,7 +327,7 @@ function loadTrack(then) {
 var trackSrc = null, wantPlay = false, seekTo = null, counterAudioOff = false;
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v34';
+var BUILD = 'v35';
 // v33: rebuilt to the design Mohammed set out on 2026-12-25 (app chat).
 // One HTMLAudioElement for the whole session. A manual stop is a direct
 // pause(): the source stays in the element and load() is never called on stop,
