@@ -220,6 +220,11 @@
   }
 
   /* ----- شاشة التحميل ----- */
+  function paintName(nmB, nmSub, info) {
+    nmB.textContent = L('سورة ', 'Surah ') + L(info.chapterAr, info.chapterEn || info.chapterAr);
+    nmSub.textContent = L('القارئ: ', 'Reciter: ') + info.reciterName + ' · ' + info.ayahCount +
+      L(info.ayahCount === 1 ? ' آية' : ' آيات', info.ayahCount === 1 ? ' verse' : ' verses');
+  }
   function openDownload(chapterId) {
     var base = currentInfo();
     buildSheet();
@@ -237,10 +242,22 @@
     var url = info.audioUrl;
     var nameRow = mk('div', 'qo-row');
     var nm = mk('div', 'qo-name');
-    nm.appendChild(mk('b', null, L('سورة ', 'Surah ') + (L(info.chapterAr, info.chapterEn || info.chapterAr))));
-    nm.appendChild(mk('span', 'qo-sub', L('القارئ: ', 'Reciter: ') + info.reciterName + ' · ' + info.ayahCount + L(info.ayahCount === 1 ? ' آية' : ' آيات', info.ayahCount === 1 ? ' verse' : ' verses')));
+    var nmB = mk('b');
+    var nmSub = mk('span', 'qo-sub');
+    nm.appendChild(nmB); nm.appendChild(nmSub);
     nameRow.appendChild(nm);
     body.appendChild(nameRow);
+    paintName(nmB, nmSub, info);
+    // The button exists before the surah list has finished loading. If the
+    // header opened with no name, fill it in as soon as the data arrives.
+    if (!info.chapterAr || !info.ayahCount) {
+      var tries = 0;
+      var iv = setInterval(function () {
+        var now = currentInfo();
+        if (now && now.chapterAr && now.ayahCount) { clearInterval(iv); paintName(nmB, nmSub, now); }
+        else if (++tries > 25) clearInterval(iv);
+      }, 300);
+    }
 
     var sizeLine = mk('p', 'qo-note', 'جاري حساب الحجم…');
     body.appendChild(sizeLine);
