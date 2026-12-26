@@ -484,6 +484,11 @@ body.theme-light { background: #f4ecd7; }
 .dhikr-src { font-size: 11.5px; color: var(--gold); opacity: .85; }
 /* dhikr sheet items with meta */
 .dhikr-item { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.dhikr-custom-row { display: flex; align-items: center; gap: 8px; }
+.dhikr-custom-row .dhikr-item { flex: 1 1 auto; min-width: 0; }
+.d-tools { display: flex; gap: 6px; flex: 0 0 auto; }
+.d-tool { font: inherit; font-size: 12.5px; color: var(--cream-dim); background: transparent; border: 1px solid rgba(201,162,75,.35); border-radius: 10px; padding: 7px 10px; cursor: pointer; min-height: 36px; }
+.d-tool.d-del { color: #e5a08a; border-color: rgba(229,160,138,.45); font-size: 16px; line-height: 1; padding: 6px 11px; }
 .dhikr-item .d-meta { font-family: 'Tajawal', sans-serif; font-size: 12px; color: var(--cream-dim); line-height: 1.4; }
 .dhikr-item .d-src { font-family: 'Tajawal', sans-serif; font-size: 11px; color: var(--gold); opacity: .9; }
 .cat-head { font-family: 'Tajawal', sans-serif; font-size: 12.5px; font-weight: 700; color: var(--gold); margin: 10px 2px 0; text-align: start; }
@@ -706,13 +711,13 @@ body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body
     </div>
 
     <div class="sheet-backdrop" id="sheet-backdrop"></div>
-    <div class="sheet" role="dialog" aria-label="اختر الذكر">
+    <div class="sheet" role="dialog" aria-label="اختر الذكر" data-i18n-aria="chooseDhikr">
         <h2 data-i18n="chooseDhikr">اختر الذِّكر</h2>
         <div class="dhikr-list" role="listbox" id="dhikr-list"></div>
     </div>
     <div class="reminder-backdrop" id="reminder-backdrop"></div>
     <section class="reminder-sheet" id="reminder-sheet" role="dialog" aria-modal="true" aria-labelledby="reminder-heading" aria-hidden="true">
-      <div class="reminder-title"><h2 id="reminder-heading">تذكيرٌ بالذِّكر</h2><button type="button" class="icon-btn" id="reminder-close" aria-label="إغلاق">✕</button></div>
+      <div class="reminder-title"><h2 id="reminder-heading">تذكيرٌ بالذِّكر</h2><button type="button" class="icon-btn" id="reminder-close" aria-label="إغلاق" data-i18n-aria="close">✕</button></div>
       
       <p>اختر وقتك وذكرك</p>
       <p class="reminder-note" id="reminder-note">التذكير يعمل والموقع مفتوح أو مثبَّت على الشاشة الرئيسية. إذا أغلقت الموقع أو التطبيق فلن يصلك تنبيه.</p>
@@ -727,7 +732,7 @@ body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body
     </section>
     <div class="sound-backdrop" id="sound-backdrop"></div>
     <section class="sound-sheet" id="sound-sheet" role="dialog" aria-modal="true" aria-labelledby="sound-heading" aria-hidden="true">
-      <div class="reminder-title"><h2 id="sound-heading" data-i18n="settings">الإعدادات</h2><button type="button" class="icon-btn" id="sound-close" aria-label="إغلاق" data-i18n-aria="close">✕</button></div>
+      <div class="reminder-title"><h2 id="sound-heading" data-i18n="settings">الإعدادات</h2><button type="button" class="icon-btn" id="sound-close" aria-label="إغلاق" data-i18n-aria="close" data-i18n-aria="close">✕</button></div>
       <button type="button" class="set-row" id="btn-vib" aria-pressed="true">
         <span style="display:flex;align-items:center;gap:9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><rect x="9" y="2" width="6" height="20" rx="2" /><path d="M4 8v8" /><path d="M20 8v8" /></svg><span data-i18n="vibration">الاهتزاز</span></span>
         <span class="set-state" id="vib-state" data-i18n="on">مفعّل</span>
@@ -751,7 +756,7 @@ body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body
     </section>
 
     <section class="stats-page" id="stats-page" role="dialog" aria-modal="true" aria-labelledby="stats-heading" aria-hidden="true">
-      <div class="stats-head"><h2 id="stats-heading" data-i18n="myLog">سجلّي</h2><button type="button" class="icon-btn" id="stats-close" aria-label="إغلاق">✕</button></div>
+      <div class="stats-head"><h2 id="stats-heading" data-i18n="myLog">سجلّي</h2><button type="button" class="icon-btn" id="stats-close" aria-label="إغلاق" data-i18n-aria="close">✕</button></div>
       <div class="stats-body">
         <div class="stats-cards">
           <div class="scard"><b id="s-today">0</b><span data-i18n="today">اليوم</span></div>
@@ -766,7 +771,7 @@ body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body
 
     <div class="share-backdrop" id="share-backdrop"></div>
         <section class="share-sheet" id="share-sheet" role="dialog" aria-modal="true" aria-labelledby="share-heading" aria-hidden="true">
-          <div class="reminder-title"><h2 id="share-heading" data-i18n="share">مشاركة</h2><button type="button" class="icon-btn" id="share-close" aria-label="إغلاق" data-i18n-aria="close">✕</button></div>
+          <div class="reminder-title"><h2 id="share-heading" data-i18n="share">مشاركة</h2><button type="button" class="icon-btn" id="share-close" aria-label="إغلاق" data-i18n-aria="close" data-i18n-aria="close">✕</button></div>
           <div class="share-options">
             <button type="button" class="share-option" id="share-native" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M12 3v13" /><path d="m7 8 5-5 5 5" /></svg>
@@ -817,7 +822,7 @@ body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body
         <section class="quran-page" id="quran-page" role="dialog" aria-modal="true" aria-labelledby="q-heading" aria-hidden="true">
           <div class="q-head">
             <h2 id="q-heading">القرآن الكريم</h2>
-            <button type="button" class="icon-btn" id="q-close" aria-label="إغلاق">✕</button>
+            <button type="button" class="icon-btn" id="q-close" aria-label="إغلاق" data-i18n-aria="close">✕</button>
           </div>
           <div class="q-body" id="q-body">
 
@@ -1148,7 +1153,7 @@ window.__tgReady.then(function () { (function () {
             changeDhikr: 'تغيير الذِّكر', chooseDhikr: 'اختر الذِّكر', tapToCount: 'المس للعدّ',
             fridayEntryTitle: 'تذكيرات الجمعة', fridayEntrySub: 'سورة الكهف · الصلاة على النبي ﷺ', fridayEntryAria: 'فتح تذكيرات الجمعة',
             roundGoal: 'الجولة ', goalSep: ' · الهدف ', noCount: 'بلا عدد', noCountRound: 'ذِكرٌ بلا عدد',
-            remaining: 'المتبقي ', undo: 'تراجع', resetHold: 'تصفير (اضغط مطوّلًا)', resetQ: 'تصفير العداد؟', resetYes: 'تصفير', cancel: 'إلغاء', targetQ: 'تغيير الهدف؟ تبدأ الجولة من جديد.',
+            remaining: 'المتبقي ', undo: 'تراجع', resetHold: 'تصفير (اضغط مطوّلًا)', resetQ: 'تصفير العداد؟', resetYes: 'تصفير', cancel: 'إلغاء', targetQ: 'تغيير الهدف؟ تبدأ الجولة من جديد.', edit: 'تعديل', delDhikr: 'حذف هذا الذكر؟',
             blessing: 'تَقَبَّلَ اللَّهُ ✦', goalDone: 'أتممت الهدف', linkCopied: 'نُسِخَ الرابط',
             today: 'اليوم', total: 'المجموع', streak: 'أيام متتالية', thisMonth: 'هذا الشهر', sessions: 'الجلسات',
             noSessions: 'لا جلسات بعد', now: 'الآن', yesterday: 'أمس',
@@ -1164,7 +1169,7 @@ window.__tgReady.then(function () { (function () {
             changeDhikr: 'Change dhikr', chooseDhikr: 'Choose a dhikr', tapToCount: 'Tap to count',
             fridayEntryTitle: 'Friday reminders', fridayEntrySub: 'Surah Al-Kahf · Salawat on the Prophet', fridayEntryAria: 'Open Friday reminders',
             roundGoal: 'Round ', goalSep: ' · Goal ', noCount: 'No limit', noCountRound: 'Counting freely',
-            remaining: 'Left: ', undo: 'Undo', resetHold: 'Reset (hold)', resetQ: 'Reset the counter?', resetYes: 'Reset', cancel: 'Cancel', targetQ: 'Change the goal? This round starts over.',
+            remaining: 'Left: ', undo: 'Undo', resetHold: 'Reset (hold)', resetQ: 'Reset the counter?', resetYes: 'Reset', cancel: 'Cancel', targetQ: 'Change the goal? This round starts over.', edit: 'Edit', delDhikr: 'Delete this dhikr?',
             blessing: 'Taqabbal Allah ✦', goalDone: 'Goal complete', linkCopied: 'Link copied',
             today: 'Today', total: 'Total', streak: 'Day streak', thisMonth: 'This month', sessions: 'Sessions',
             noSessions: 'No sessions yet', now: 'Now', yesterday: 'Yesterday',
@@ -1623,6 +1628,55 @@ window.__tgReady.then(function () { (function () {
         var srcEl2 = document.createElement('span');
         srcEl2.className = 'd-src';
         b.appendChild(srcEl2);
+        if (d.custom) {
+            var row = document.createElement('div');
+            row.className = 'dhikr-custom-row';
+            row.appendChild(b);
+            var tools = document.createElement('div');
+            tools.className = 'd-tools';
+            var ed = document.createElement('button');
+            ed.type = 'button'; ed.className = 'd-tool'; ed.textContent = T('edit');
+            ed.setAttribute('aria-label', T('edit'));
+            ed.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                var next = prompt(T('edit'), d.ar);
+                if (next == null) return;
+                next = next.trim();
+                if (!next) return;
+                var list = loadCustom();
+                var k = list.findIndex(function (x) { return x.ar === d.ar; });
+                if (k >= 0) { list[k].ar = next; saveCustom(list); }
+                d.ar = next;
+                renderDhikrSheet();
+                buzz('tap');
+            });
+            var del = document.createElement('button');
+            del.type = 'button'; del.className = 'd-tool d-del'; del.textContent = '\u00d7';
+            del.setAttribute('aria-label', T('del'));
+            del.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                if (!confirm(T('delDhikr'))) return;
+                var list = loadCustom().filter(function (x) { return x.ar !== d.ar; });
+                saveCustom(list);
+                var at = ADHKAR.indexOf(d);
+                if (at >= 0) ADHKAR.splice(at, 1);
+                if (state.dhikr === at) update({ dhikr: 0, count: 0, round: 1 });
+                else if (state.dhikr > at) update({ dhikr: state.dhikr - 1 });
+                renderDhikrSheet();
+                buzz('warn');
+            });
+            tools.appendChild(ed); tools.appendChild(del);
+            row.appendChild(tools);
+            b.addEventListener('click', function () {
+                if (ready && state.count > 0) logSession(state.dhikr, state.count);
+                var patch = { dhikr: i, count: 0, round: 1 };
+                if (d.custom && d.count > 0) patch.target = d.count;
+                update(patch);
+                rootEl.classList.remove('sheet-open');
+                buzz('tap');
+            });
+            return row;
+        }
         b.addEventListener('click', function () {
             if (ready && state.count > 0) logSession(state.dhikr, state.count);
             var patch = { dhikr: i, count: 0, round: 1 };
@@ -1635,6 +1689,8 @@ window.__tgReady.then(function () { (function () {
     }
 
     // dhikr sheet, grouped by category
+    function renderDhikrSheet() {
+    $('dhikr-list').replaceChildren();
     var lastCat = -1;
     ADHKAR.forEach(function (d, i) {
         if (d.cat !== lastCat) {
@@ -1647,6 +1703,8 @@ window.__tgReady.then(function () { (function () {
         }
         $('dhikr-list').appendChild(makeDhikrButton(d, i));
     });
+    }
+    renderDhikrSheet();
     // ---- إضافة ذكر مخصّص ----
     (function () {
         var wrap = document.createElement('div');
@@ -1777,7 +1835,7 @@ window.__tgReady.then(function () { (function () {
     </div>
 <script>window.MISBAHA_ASSETS="../";</script>
 <script src="./reciters.js?v=1" defer></script>
-<script src="./quran.js?v=33" defer></script>
+<script src="./quran.js?v=34" defer></script>
 <script src="./quran-offline.js?v=8" defer></script>
 <script>
 // reminders.js reads window.Telegram once at load, so it must wait for __tgReady.
