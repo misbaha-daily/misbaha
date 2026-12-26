@@ -201,7 +201,8 @@ function ensureEl() {
   var page = $('quran-page');
   if (page) page.appendChild(el);
   el.addEventListener('timeupdate', tick);
-  el.addEventListener('ended', function () { if (S.playing) handleBoundary(S.cur); });
+  // ONE ended listener for the life of the element (design point 7).
+  el.addEventListener('ended', onEnded);
   el.addEventListener('error', function () {
     if (!el.dataset.track) return;
     var code = el.error && el.error.code;
@@ -219,28 +220,11 @@ function ensureEl() {
     autoRetries = 0; showRetry(false);
     S.playing = true; hideStatus(); startTicker(); setSession(true); setSessionPosition(true); renderPlayer();
   });
-  el.addEventListener('pause', function () {
-    if (!el.dataset.track) return;
-    var wasPlaying = S.playing;
-    clearBoundaryTimer();
-    savePos();
-    releaseWake();
-    S.playing = false; stopTicker(); setSession(false); renderPlayer();
-    // A pause we did not initiate (lock-screen button, Control Center, OS audio
-    // interruption) must stick: nothing may auto-resume it. The recitation stays
-    // in the element, so the platform can resume it from here when the listener
-    // taps play on the lock screen. Taking the source out is what left the
-    // v28/v31 build with nothing to resume.
-    if (!selfPause && wasPlaying) {
-      userPaused = true;
-      try { if (isFinite(el.currentTime)) stoppedAt = el.currentTime; } catch (e) {}
-    }
-    selfPause = false;
-  });
-  el.addEventListener('play', function () {
-    if (!el.dataset.track) return;
-    userPaused = false;
-  });
+  // The element's own pause/play events are the single source of truth for the
+  // UI, whoever caused them: our buttons, the lock screen, Control Center, the
+  // OS pausing us, or the platform resuming us. No timer is involved.
+  el.addEventListener('pause', onElPause);
+  el.addEventListener('play', onElPlay);
   return el;
 }
 
@@ -286,7 +270,7 @@ function loadTrack(then) {
       // stop the outgoing track first: an element still playing the old surah
       // makes playIfPaused() think playback is already running, and the src
       // swap then leaves the new track silent.
-      if (!el.paused) pauseEl();
+      if (!el.paused) { try { el.pause(); } catch (e) {} }
       applyTrackSrc(r, ch, data.audio.url);
     }
     ready = true; hideStatus(); renderPlayer();
@@ -300,43 +284,60 @@ function loadTrack(then) {
   });
 }
 
-var trackSrc = null, wantPlay = false, seekTo = null, userPaused = false, counterAudioOff = false;
-// iOS pauses the element itself when the lock-screen / Control Center button is
-// pressed and may never deliver a MediaSession action to the page, so every pause
-// we did not ask for is treated as the listener pausing us.
-var selfPause = false;
-function pauseEl() { selfPause = true; try { el.pause(); } catch (e) {} }
+var trackSrc = null, wantPlay = false, seekTo = null, counterAudioOff = false;
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v32';
-// Root fix for the lock-screen stop and resume (why this build differs):
-// iOS runs the lock-screen / Control Center gesture through the Media Session.
-// While the page registers a 'pause' or 'play' action handler, WebKit hands the
-// gesture to that JS handler and does NOT act on the media element itself; a
-// page that is not in the foreground cannot reliably drive its element, which is
-// why a stop from the lock screen kept playing (v29), why taking the source out
-// was the only thing that silenced it (v28/v31), and why that build then had
-// nothing for the lock-screen play button to resume.
-// With no handler registered, WebKit runs the action on the element itself
-// (MediaSession::callActionHandler -> element->didReceiveRemoteControlCommand,
-// PauseCommand / PlayCommand / SeekToPlaybackPositionCommand), so the platform
-// pauses and resumes its own element even while the page is suspended.
-// This build therefore leaves play and pause to the platform, keeps the
-// recitation in the element, and uses JS only for the in-app buttons and for the
-// actions the platform has no default for (previous, next, stop).
-var stoppedAt = null;
-function detachSrc() {
-  try { el.removeAttribute('src'); el.load(); } catch (e) {}
+var BUILD = 'v33';
+// v33: rebuilt to the design Mohammed set out on 2026-12-25 (app chat).
+// One HTMLAudioElement for the whole session. A manual stop is a direct
+// pause(): the source stays in the element and load() is never called on stop,
+// so the position survives and play() resumes from it. A manual stop is kept
+// apart from the end of a segment (manualStop), and every playback session has
+// an id (sid): anything that arrives late - an ended event, a queued verse
+// transition, a retry - carries the id it started under and does nothing once
+// the id has moved on. That is what stops auto-repeat or a verse transition from
+// overtaking a stop. No setInterval and no setTimeout decides playback: the real
+// ended event and the media clock's timeupdate are the only drivers.
+var sid = 0;                 // playback session id
+var manualStop = false;      // the listener stopped us; nothing may restart us
+var stoppedAt = null;        // media position at the last stop, for resume
+function newSession() { sid++; return sid; }
+function stale(my) { return my !== sid || manualStop; }
+
+function onElPlay() {
+  if (!el.dataset.track) return;
+  manualStop = false;
+  S.playing = true;
+  hideStatus();
+  counterAudio(true);
+  acquireWake();
+  autoRetries = 0; showRetry(false);
+  setSession(true); setSessionPosition(true); renderPlayer();
 }
-function hardStopEl(hard) {
-  try { if (el && isFinite(el.currentTime)) stoppedAt = el.currentTime; } catch (e) {}
-  pauseEl();
-  // A stop the listener asked for keeps the recitation in the element, so the
-  // platform can resume it from the lock screen. An automatic stop (ayah range,
-  // sleep timer, end of session) ends the session for good, so the source comes
-  // out and the silence is certain even where the platform ignores a JS pause.
-  if (hard) detachSrc();
+
+function onElPause() {
+  if (!el.dataset.track) return;
+  savePos();
+  releaseWake();
+  counterAudio(false);
+  S.playing = false; setSession(false); renderPlayer();
+  // At the natural end the position is the end itself: resuming there would
+  // stop again at once, so no stop point is recorded.
+  if (!el.ended && isFinite(el.currentTime)) stoppedAt = el.currentTime;
+  // A pause at the natural end of the file is the end of a segment, not a stop;
+  // ended follows it and takes the transition. Any other pause - our button, the
+  // lock screen, Control Center, the OS - is a stop that must hold.
+  if (!el.ended) manualStop = true;
 }
+
+// ONE ended listener, registered once in ensureEl (design point 7). The real
+// ended event is what drives the end of a segment (design point 6).
+function onEnded() {
+  if (!el.dataset.track) return;
+  if (manualStop) return;                 // a stop that raced the end wins
+  onSegmentEnd(sid);
+}
+
 // While the Quran player is running, the counter's Web Audio context and its
 // silent keep-alive clip stay quiet: two live audio sessions make the iPhone
 // lock-screen buttons act on the wrong one.
@@ -387,27 +388,29 @@ function info() {
 }
 
 function playNow() {
-  userPaused = false;
-  selfPause = false;
   if (!ready) { loadTrack(function () { playNow(); }); return; }
   if (!S.cur || S.cur < S.from || S.cur > S.to) S.cur = S.from;
   if (S.repeat === 0) S.mode = 'group';
-  // currentSrc can stay stale after the source is detached, so the attribute is
-  // the only reliable way to know whether this element still holds a track.
+  manualStop = false;
+  lastBoundary = '';
+  newSession();
+  // The element keeps its track across a stop, so the src attribute is the only
+  // reliable test for a real track (the silent clip that unlocks iOS audio can
+  // still be in it on the very first tap).
   var cur = el.getAttribute('src') || '';
   if (!cur || cur.indexOf('data:') === 0) {
-    // The silent clip that unlocks iOS audio is still in the element: put the
-    // real track in place first, otherwise play() is aborted by the src swap.
     if (trackSrc) { try { el.src = trackSrc; el.load(); } catch (e) {} }
     else { wantPlay = true; return; }          // applyTrackSrc resumes when the URL is ready
-  } else if (!el.paused) { try { el.pause(); } catch (e) {} return; }
+  }
   if (pendingSeek != null) { seekTo = pendingSeek; pendingSeek = null; }
+  // a track that ran to its end starts again from the verse the listener is on
+  else if (el.ended) { seekTo = startOf(S.cur); stoppedAt = null; }
   // resume exactly where the listener stopped, even deep inside one ayah
   else if (stoppedAt != null && stoppedAt >= startOf(S.cur) - 0.5 && stoppedAt <= endOf(S.cur)) seekTo = stoppedAt;
-  else if (Math.abs(el.currentTime - startOf(S.cur)) > 3 || el.currentTime < startOf(S.cur) - 0.2) seekTo = startOf(S.cur);
+  else if (el.ended || Math.abs(el.currentTime - startOf(S.cur)) > 3 || el.currentTime < startOf(S.cur) - 0.2) seekTo = startOf(S.cur);
   stoppedAt = null;
   if (seekTo != null) applySeekTo();
-  setSession(true);
+  setSession(true); renderPlayer();
   var p = el.play();
   if (p && p.catch) p.catch(function (e) { if (e && e.name === 'AbortError') return; showStatus(t('loadErr'), true); });
 }
@@ -428,6 +431,7 @@ function fail() {
 
 function recover() {
   if (!data.audio || !data.audio.url) { fail(); return; }
+  var my = sid;
   var at = startOf(S.cur);
   showStatus(t('retrying'));
   try {
@@ -439,6 +443,7 @@ function recover() {
   var go = function () {
     if (done) return; done = true;
     el.removeEventListener('canplay', go);
+    if (stale(my)) return;              // a stop landed while we were retrying
     try { el.currentTime = at; } catch (e) {}
     var p = el.play();
     if (p && p.catch) p.catch(function () { fail(); });
@@ -506,15 +511,18 @@ function playIfPaused() { if (el && !el.paused) return; playNow(); }
 
 function playWhenReady() {
   if (!el) return;
+  var my = sid;
   if (el.readyState >= 3) { playIfPaused(); return; }
   var done = false;
-  var go = function () { if (done) return; done = true; el.removeEventListener('canplay', go); playIfPaused(); };
+  var go = function () { if (done) return; done = true; el.removeEventListener('canplay', go); if (stale(my)) return; playIfPaused(); };
   el.addEventListener('canplay', go);
   setTimeout(go, 6000);
 }
 
 function resume() {
-  if (!el || userPaused) return;
+  if (!el) return;
+  manualStop = false;
+  newSession();
   if (!el.getAttribute('src')) {
     if (!trackSrc) return;
     var want = (stoppedAt != null) ? stoppedAt : el.currentTime;
@@ -522,73 +530,96 @@ function resume() {
   }
   var p = el.play(); if (p && p.catch) p.catch(function () {}); }
 
-function clearBoundaryTimer() {
-  if (boundaryTimer) { clearTimeout(boundaryTimer); boundaryTimer = null; }
-}
-// A pause must stop everything: the element, the ticker, a pending verse
-// boundary (which would otherwise resume playback) and the media session.
+// A manual stop, from the page or from the lock screen: pause() on the one
+// element, nothing else. The source stays, load() is never called, and the
+// position is kept, so play() resumes from it. The session id moves on, so any
+// ended event or verse transition already in flight is stale and cannot restart
+// the recitation.
 function pausePlayback() {
-  clearBoundaryTimer();
-  hardStopEl(false);
+  manualStop = true;
+  newSession();
+  try { if (el) el.pause(); } catch (e) {}
   releaseWake();
-  S.playing = false; stopTicker();
+  S.playing = false; S.stopAtEnd = false;
   setSession(false); renderPlayer();
   counterAudio(false);
 }
-function stopAll(reason) {
-  clearBoundaryTimer();
+// The automatic end of a session (ayah range, sleep timer, repeat count done).
+// It pauses the same element the same way; the source is not removed either, so
+// the listener can still resume by hand if they want to.
+function finish(reason) {
+  manualStop = true;
+  newSession();
   releaseWake();
   try { el.volume = 1; } catch (e) {}
-  hardStopEl(true);
-  S.playing = false; S.stopAtEnd = false; stopTicker();
+  try { if (el) el.pause(); } catch (e) {}
+  S.playing = false; S.stopAtEnd = false;
   setSession(false); renderPlayer();
   counterAudio(false);
   if (reason) flash(t('finished'));
 }
-
+function stopAll(reason) { finish(reason); }
 function repCount() { return S.repeat === 0 ? Infinity : S.repeat; }
 
-function handleBoundary(v) {
+// A verse/segment boundary. Called from the real ended event (file end) and from
+// the media clock when the selected segment ends before the file does. Both
+// paths carry the session id they started under, and a stop always wins.
+function onSegmentEnd(my) {
+  if (my != null && stale(my)) return;
+  var v = S.cur;
   var key = v + '|' + S.ayahDone + '|' + S.groupDone;
   if (lastBoundary === key) return;
   lastBoundary = key;
   S.ayahDone++;
-  if (S.stopAtEnd) return stopAll('manual');
-  if (S.stops.minutes > 0 && S.playingMs >= S.stops.minutes * 60000) return stopAll('minutes');
-  if (S.stops.ayah) return stopAll('ayah');
+  if (S.stopAtEnd) return finish('manual');
+  if (S.stops.minutes > 0 && S.playingMs >= S.stops.minutes * 60000) return finish('minutes');
+  if (S.stops.ayah) return finish('ayah');
   if (S.mode === 'ayah') {
-    if (S.ayahDone < repCount()) { seek(startOf(v)); resume(); renderPlayer(); return; }
+    if (S.ayahDone < repCount()) { playFrom(startOf(v), my); renderPlayer(); return; }
     S.ayahDone = 0;
-    return advance(true);
+    return advance(my);
   }
-  return advance(true);
+  return advance(my);
 }
 
-function advance(auto) {
+function advance(my) {
   if (S.cur < S.to) {
     S.cur++; S.ayahDone = 0;
-    seek(startOf(S.cur)); if (auto) resume();
+    playFrom(startOf(S.cur), my);
     renderPlayer(); return;
   }
   S.groupDone++;
-  if (S.stops.range) return stopAll('range');
-  if (S.stops.surah && S.to >= (chapterInfo(S.chapter).count || 0)) return stopAll('surah');
-  if (!S.stops.repeats) { S.groupDone = 0; S.cur = S.from; seek(startOf(S.cur)); if (auto) resume(); renderPlayer(); return; }
-  if (S.mode === 'group' && S.groupDone < repCount()) { S.cur = S.from; S.ayahDone = 0; seek(startOf(S.cur)); if (auto) resume(); renderPlayer(); return; }
-  return stopAll('done');
+  if (S.stops.range) return finish('range');
+  if (S.stops.surah && S.to >= (chapterInfo(S.chapter).count || 0)) return finish('surah');
+  if (!S.stops.repeats) { S.groupDone = 0; S.cur = S.from; playFrom(startOf(S.cur), my); renderPlayer(); return; }
+  if (S.mode === 'group' && S.groupDone < repCount()) { S.cur = S.from; S.ayahDone = 0; playFrom(startOf(S.cur), my); renderPlayer(); return; }
+  return finish('done');
 }
 
 function skip(dir) {
   var v = S.cur + dir;
   if (v < S.from) v = S.from;
   if (v > S.to) v = S.to;
-  S.cur = v; S.ayahDone = 0;
+  S.cur = v; S.ayahDone = 0; lastBoundary = '';
   seek(startOf(v));
-  if (S.playing) resume();
+  if (S.playing) {
+    manualStop = false; newSession();
+    var p = el.play(); if (p && p.catch) p.catch(function () {});
+  } else stoppedAt = startOf(v);
   renderPlayer();
 }
 
-var lastCt = 0, boundaryTimer = null, FADE_MS = 10000;
+// Move playback to a position inside the same track, for a transition that the
+// ended event or the media clock asked for. A stop that landed first wins.
+function playFrom(sec, my) {
+  if (my != null && stale(my)) return;
+  seek(sec);
+  lastBoundary = '';
+  manualStop = false;
+  var p = el.play(); if (p && p.catch) p.catch(function () {});
+}
+
+var lastCt = 0, FADE_MS = 10000;
 
 function applyFade() {
   if (!el) return;
@@ -598,8 +629,10 @@ function applyFade() {
   var v = Math.max(0, Math.min(1, left <= 0 ? 0 : (left < FADE_MS ? left / FADE_MS : 1)));
   if (Math.abs((el.volume || 0) - v) > 0.02) { try { el.volume = v; } catch (e) {} }
 }
-function startTicker() { stopTicker(); if (hidden) return; lastCt = el ? el.currentTime : 0; ticker = setInterval(tick, 250); }
-function stopTicker() { if (ticker) { clearInterval(ticker); ticker = null; } if (boundaryTimer) { clearTimeout(boundaryTimer); boundaryTimer = null; } }
+// No interval drives playback any more: the element's timeupdate (media clock)
+// and its real ended event are the only things that move it along.
+function startTicker() {}
+function stopTicker() {}
 
 function savePos() {
   if (!el || !data.audio) return;
@@ -619,13 +652,11 @@ function tick() {
   applyFade();
   // the sleep timer ends the session as soon as its time is up (the fade has
   // already brought the volume down), without waiting for the verse boundary.
-  if (S.stops.minutes > 0 && S.playingMs >= S.stops.minutes * 60000) return stopAll('minutes');
-  if (end && ct >= end - 0.10) return handleBoundary(S.cur);
-  // near the verse end, aim a timer exactly at the boundary; timeupdate is
-  // the fallback when the page is throttled in the background.
-  if (boundaryTimer) { clearTimeout(boundaryTimer); boundaryTimer = null; }
-  var remain = end - ct;
-  if (remain > 0 && remain < 3) boundaryTimer = setTimeout(tick, remain * 1000 + 20);
+  if (S.stops.minutes > 0 && S.playingMs >= S.stops.minutes * 60000) return finish('minutes');
+  // The end of the selected segment. When the segment runs to the end of the
+  // file the real ended event arrives and does this instead; this branch is for
+  // a segment that stops short of it. Either way the session id is checked.
+  if (end && ct >= end - 0.10 && !el.ended) return onSegmentEnd(sid);
 }
 
 var lastPosState = 0;
@@ -664,13 +695,16 @@ function setSessionHandlers() {
   if (!('mediaSession' in navigator)) return;
   var ms = navigator.mediaSession;
   function h(name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} }
-  // 'play' and 'pause' are deliberately not registered: the platform's own
-  // action on the element is the only one that works while the page is
-  // suspended (see the note at BUILD). The element's play/pause events keep the
-  // UI, the session state and the saved position in sync either way.
+  // The Media Session drives this same element (design point 8): pause calls
+  // pause() on it directly and play calls play() on it, so a lock-screen gesture
+  // and the in-app button run the same code path. No second player is created
+  // and no action ever removes the source.
+  h('play', function () { playNow(); });
+  h('pause', function () { pausePlayback(); });
   h('nexttrack', function () { skip(1); });
   h('previoustrack', function () { skip(-1); });
-  h('stop', function () { userPaused = true; stopAll(); try { ms.playbackState = 'none'; } catch (e) {} });
+  h('seekto', function (d) { if (d && d.seekTime != null) { seek(d.seekTime); setSessionPosition(true); } });
+  h('stop', function () { pausePlayback(); try { ms.playbackState = 'none'; } catch (e) {} });
 }
 
 // ---------- rendering ----------
@@ -995,7 +1029,7 @@ function applySession(s, autoplay) {
   S.cur = s.from; S.ayahDone = 0; S.groupDone = 0; S.playingMs = 0; lastBoundary = '';
   ready = false; saveState(); renderPlayer(); openView('player');
   // stop the outgoing surah and ask for playback once the new track's URL lands
-  if (el && !el.paused) pauseEl();
+  if (el && !el.paused) { try { el.pause(); } catch (e) {} }
   wantPlay = !!autoplay;
   loadTrack(function () { if (autoplay) playIfPaused(); });
 }
@@ -1090,8 +1124,8 @@ function init() {
   $('q-play').addEventListener('click', function () {
     unlock();
     // one code path for both the on-screen button and the lock-screen controls
-    if (el && !el.paused && (el.currentSrc || el.src || '').indexOf('data:') !== 0) { userPaused = true; pausePlayback(); return; }
-    userPaused = false; playNow();
+    if (el && !el.paused && (el.currentSrc || el.src || '').indexOf('data:') !== 0) { pausePlayback(); return; }
+    playNow();
   });
   $('q-prev').addEventListener('click', function () { skip(-1); });
   $('q-next').addEventListener('click', function () { skip(1); });
@@ -1178,7 +1212,7 @@ function init() {
     saveState();
   });
   $('q-stop-now').addEventListener('click', function () {
-    if (S.playing) { S.stopAtEnd = true; flash(t('stopNow')); } else { stopAll(); }
+    if (S.playing) { S.stopAtEnd = true; flash(t('stopNow')); } else { finish(); }
   });
   $('q-save-session').addEventListener('click', saveSession);
   $('q-sleep-start').addEventListener('click', startSleep);
@@ -1209,7 +1243,7 @@ function init() {
     hidden = document.hidden;
     if (hidden) {
       savePos();
-      stopTicker();                 // no polling while the page is in the background
+      stopTicker();                 // nothing to redraw while the page is hidden
       return;
     }
     // The platform may have started or stopped playback from the lock screen
@@ -1218,7 +1252,7 @@ function init() {
     if (el && el.dataset.track) {
       var live = !el.paused;
       if (live !== !!S.playing) { S.playing = live; setSession(live); }
-      if (live) userPaused = false;
+      if (live) manualStop = false;
     }
     if (S.playing) { startTicker(); setSessionPosition(true); }
     renderPlayer();
@@ -1262,6 +1296,13 @@ else boot();
 
 window.MisbahaQuran = {
   open: open, close: close, state: S, info: info, playDownloaded: playDownloaded,
+  audioEl: function () { return el; },
+  debug: function () {
+    return { sid: sid, manualStop: manualStop, playing: S.playing, cur: S.cur, ayahDone: S.ayahDone,
+      groupDone: S.groupDone, stoppedAt: stoppedAt, stopAtEnd: S.stopAtEnd,
+      ct: el ? el.currentTime : null, paused: el ? el.paused : null, ended: el ? el.ended : null,
+      src: el ? (el.getAttribute('src') || '').slice(-40) : '' };
+  },
   audioFor: function (r, ch) { return loadAudio(r, ch); },
   listen: function (id) { pickSurah(id); },
   surahInfo: function (id) { var c = chapterInfo(id); return { id: id, ar: c.ar, en: c.en, count: c.count || 0 }; }
