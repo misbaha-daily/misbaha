@@ -226,7 +226,7 @@
     body.replaceChildren();
     title.textContent = L('تحميل للاستماع دون إنترنت', 'Download for offline listening');
     openSheet();
-    if (!base) { body.appendChild(mk('p', 'qo-note', 'اختر سورة أولاً من شاشة السور.')); return; }
+    if (!base) { body.appendChild(mk('p', 'qo-note', L('اختر سورة أولاً من شاشة السور.', 'Pick a surah from the surah list first.'))); return; }
     var q = window.MisbahaQuran;
     var info = base;
     if (chapterId && q && q.surahInfo && chapterId !== base.chapter) {
@@ -237,8 +237,8 @@
     var url = info.audioUrl;
     var nameRow = mk('div', 'qo-row');
     var nm = mk('div', 'qo-name');
-    nm.appendChild(mk('b', null, 'سورة ' + info.chapterAr));
-    nm.appendChild(mk('span', 'qo-sub', 'القارئ: ' + info.reciterName + ' · ' + info.ayahCount + (info.ayahCount === 1 ? ' آية' : ' آيات')));
+    nm.appendChild(mk('b', null, L('سورة ', 'Surah ') + (L(info.chapterAr, info.chapterEn || info.chapterAr))));
+    nm.appendChild(mk('span', 'qo-sub', L('القارئ: ', 'Reciter: ') + info.reciterName + ' · ' + info.ayahCount + L(info.ayahCount === 1 ? ' آية' : ' آيات', info.ayahCount === 1 ? ' verse' : ' verses')));
     nameRow.appendChild(nm);
     body.appendChild(nameRow);
 
@@ -253,7 +253,7 @@
     var startBtn = mk('button', 'qo-btn gold', L('تحميل', 'Download'));
     startBtn.type = 'button';
     var cancelBtn = mk('button', 'qo-btn', 'إلغاء'); cancelBtn.type = 'button'; cancelBtn.hidden = true;
-    var closeBtn = mk('button', 'qo-btn', 'رجوع'); closeBtn.type = 'button';
+    var closeBtn = mk('button', 'qo-btn', L('رجوع', 'Back')); closeBtn.type = 'button';
     closeBtn.addEventListener('click', closeSheet);
     btnRow.appendChild(startBtn); btnRow.appendChild(cancelBtn); btnRow.appendChild(closeBtn);
 
@@ -264,7 +264,7 @@
       sizeLine.textContent = 'محفوظة على جهازك · ' + fmtSize(rec.size);
       startBtn.textContent = L('إعادة التحميل', 'Download again');
       warn.hidden = false;
-      warn.textContent = 'هذه السورة محفوظة بالفعل، وتعمل دون إنترنت.';
+      warn.textContent = L('هذه السورة محفوظة بالفعل، وتعمل دون إنترنت.', 'This surah is already saved and works offline.');
       var extra = mk('div', 'qo-btns');
       var playNowBtn = mk('button', 'qo-btn', 'تشغيل الآن');
       playNowBtn.type = 'button';
@@ -284,7 +284,7 @@
           if (window.MisbahaQuran && window.MisbahaQuran.open) {
             var pill = document.createElement('div');
             pill.className = 'qo-note';
-            pill.textContent = 'حُذفت سورة ' + info.chapterAr + ' من الجهاز.';
+            pill.textContent = L('حُذفت سورة ', 'Deleted ') + L(info.chapterAr, info.chapterEn || info.chapterAr) + L(' من الجهاز.', ' from this device.');
             document.body.appendChild(pill);
             setTimeout(function () { pill.remove(); }, 2500);
           }
@@ -298,7 +298,7 @@
       size = n;
       if (busy) return;
       if (n == null) {
-        sizeLine.textContent = 'الحجم غير متاح من المصدر الآن، سيُعرض أثناء التحميل.';
+        sizeLine.textContent = L('الحجم غير متاح من المصدر الآن، سيُعرض أثناء التحميل.', 'Size is not available from the source right now; it will show during the download.');
         return;
       }
       sizeLine.textContent = 'الحجم الفعلي: ' + fmtSize(n);
@@ -308,7 +308,7 @@
       if (big) msgs.push('الحجم أكبر من 10 ميجابايت، وسيستهلك بيانات من باقتك.');
       if (navigator.connection && navigator.connection.saveData) msgs.push('وضع توفير البيانات مفعّل في جهازك، والأفضل الانتظار حتى شبكة Wi-Fi.');
       if (n > MAX_BYTES) {
-        msgs.push('هذه السورة أكبر من سقف التحميل (' + fmtSize(MAX_BYTES) + ')، ويمكنك سماعها مباشرة عبر الإنترنت.');
+        msgs.push(L('هذه السورة أكبر من سقف التحميل (', 'This surah is larger than the download limit (') + fmtSize(MAX_BYTES) + L(')، ويمكنك سماعها مباشرة عبر الإنترنت.', '); you can still listen to it online.'));
         startBtn.disabled = true;
       }
       warn.textContent = msgs.join(' ');
@@ -327,12 +327,12 @@
     if (!online()) {
       sizeLine.textContent = '';
       warn.hidden = false;
-      warn.textContent = 'لا يوجد اتصال بالإنترنت الآن، لا يمكن التحميل.';
+      warn.textContent = L('لا يوجد اتصال بالإنترنت الآن، لا يمكن التحميل.', 'No connection right now, so it cannot download.');
       startBtn.disabled = true;
     } else {
       withUrl(function (u) {
         if (!u) {
-          sizeLine.textContent = 'تعذّر جلب رابط التلاوة. تحقّق من الاتصال.';
+          sizeLine.textContent = L('تعذّر جلب رابط التلاوة. تحقّق من الاتصال.', 'Could not get the recitation link. Check the connection.');
           startBtn.disabled = true;
           return;
         }
@@ -358,10 +358,10 @@
       job.promise.then(function (rec) {
         busy = false;
         fill.style.width = '100%';
-        pct.textContent = 'تم التحميل · ' + fmtSize(rec.size);
+        pct.textContent = L('تم التحميل · ', 'Downloaded · ') + fmtSize(rec.size);
         sizeLine.textContent = 'محفوظة على جهازك · ' + fmtSize(rec.size);
         warn.hidden = false;
-        warn.textContent = 'تم الحفظ. تعمل هذه السورة الآن دون إنترنت.';
+        warn.textContent = L('تم الحفظ. تعمل هذه السورة الآن دون إنترنت.', 'Saved. This surah now works offline.');
         cancelBtn.hidden = true;
         startBtn.hidden = true;
         markRows();
@@ -370,19 +370,19 @@
         cancelBtn.hidden = true;
         startBtn.disabled = false;
         if (err && err.name === 'AbortError') {
-          pct.textContent = 'أُلغي التحميل.';
-          warn.hidden = false; warn.textContent = 'أُلغي التحميل، ولم يُحفظ أي جزء.';
+          pct.textContent = L('أُلغي التحميل.', 'Download cancelled.');
+          warn.hidden = false; warn.textContent = L('أُلغي التحميل، ولم يُحفظ أي جزء.', 'Download cancelled; nothing was saved.');
         } else if (err && err.message === 'too-big') {
           pct.textContent = '';
           warn.hidden = false;
-          warn.textContent = 'الملف أكبر من سقف التحميل (' + fmtSize(MAX_BYTES) + '). يمكنك سماعها مباشرة عبر الإنترنت.';
+          warn.textContent = L('الملف أكبر من سقف التحميل (', 'The file is larger than the download limit (') + fmtSize(MAX_BYTES) + L('). يمكنك سماعها مباشرة عبر الإنترنت.', '); you can still listen to it online.');
         } else {
           pct.textContent = '';
           warn.hidden = false;
           if (err && (err.name === 'QuotaExceededError' || /quota/i.test(err.message || '') || /QuotaExceeded/i.test(String(err.name)))) {
             warn.textContent = 'مساحة التخزين على الجهاز ممتلئة، فلم يُحفظ الملف. احذف بعض السور من «القرآن المحمّل» أو وفّر مساحة ثم أعد المحاولة.';
           } else {
-            warn.textContent = 'تعذّر التحميل. تحقّق من الاتصال وحاول مرة أخرى.';
+            warn.textContent = L('تعذّر التحميل. تحقّق من الاتصال وحاول مرة أخرى.', 'Download failed. Check the connection and try again.');
           }
         }
       });
@@ -398,7 +398,7 @@
     body.replaceChildren();
     title.textContent = 'القرآن المحمّل';
     openSheet();
-    body.appendChild(mk('p', 'qo-note', 'هذه السور محفوظة على جهازك وتعمل دون إنترنت. أي سورة غير مذكورة هنا تحتاج اتصالاً.'));
+    body.appendChild(mk('p', 'qo-note', L('هذه السور محفوظة على جهازك وتعمل دون إنترنت. أي سورة غير مذكورة هنا تحتاج اتصالاً.', 'These surahs are saved on your device and work offline. Any surah not listed here needs a connection.')));
     body.appendChild(mk('p', 'qo-note', 'تنبيه: السور المحمّلة محفوظة على هذا الجهاز وهذا المتصفح فقط، وقد يمسحها المتصفح إذا احتاج مساحة أو إذا حذفت بيانات الموقع. وإضافة الموقع إلى الشاشة الرئيسية تتجنّب تحديداً قاعدة سفاري التي تمسح بيانات المواقع بعد 7 أيام استخدام بلا تفاعل، لكنها ليست ضماناً دائماً بعدم الحذف. ولن نحذف أي ملف من طرفنا دون علمك.'));
     var list = mk('div');
     body.appendChild(list);
@@ -426,7 +426,7 @@
           total += rec.size || 0;
           var row = mk('div', 'qo-row');
           var nm = mk('div', 'qo-name');
-          nm.appendChild(mk('b', null, 'سورة ' + (rec.chapterName || rec.chapter)));
+          nm.appendChild(mk('b', null, L('سورة ', 'Surah ') + (rec.chapterName || rec.chapter)));
           nm.appendChild(mk('span', 'qo-sub', (rec.reciterName || '') + ' · ' + fmtSize(rec.size)));
           row.appendChild(nm);
           var btns = mk('div', 'qo-btns');
