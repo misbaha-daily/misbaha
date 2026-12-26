@@ -39,7 +39,7 @@ var QS = {
     sleepNote: 'اضغط تشغيل، واقفل الشاشة. سيتوقف الصوت بعد اكتمال العدد المحدد.',
     noVerse: 'اختر سورة للبدء', verseOf: 'الآية', total: 'الإجمالي', all: 'الكل',
     minuteShort: 'د', hourShort: 'س', saving: 'جارٍ الحفظ…', saved: 'تم الحفظ',
-    delConfirm: 'حذف الجلسة؟', unknownReciter: 'قارئ', minutes: 'دقائق'
+    delConfirm: 'حذف الجلسة؟', unknownReciter: 'قارئ', minutes: 'دقائق', dlOffline: 'تحميل للاستماع دون إنترنت', loadedQuran: 'القرآن المحمّل'
   },
   en: {
     title: 'Quran', listen: 'Listen', surahs: 'Surahs', reciter: 'Reciter',
@@ -60,7 +60,7 @@ var QS = {
     sleepNote: 'Press play and lock the screen. Playback stops when the count is complete.',
     noVerse: 'Pick a surah to start', verseOf: 'Verse', total: 'Total', all: 'All',
     minuteShort: 'm', hourShort: 'h', saving: 'Saving…', saved: 'Saved',
-    delConfirm: 'Delete this session?', unknownReciter: 'Reciter', minutes: 'minutes'
+    delConfirm: 'Delete this session?', unknownReciter: 'Reciter', minutes: 'minutes', dlOffline: 'Download for offline listening', loadedQuran: 'Downloaded Quran'
   }
 };
 
@@ -327,7 +327,7 @@ function loadTrack(then) {
 var trackSrc = null, wantPlay = false, seekTo = null, counterAudioOff = false;
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v36';
+var BUILD = 'v37';
 // v33: rebuilt to the design Mohammed set out on 2026-12-25 (app chat).
 // One HTMLAudioElement for the whole session. A manual stop is a direct
 // pause(): the source stays in the element and load() is never called on stop,
@@ -1133,7 +1133,12 @@ function applyStrings() {
     'q-stop-surah': 'stopAfterSurah', 'q-stop-repeats': 'stopAfterRepeats',
     'q-stop-minutes': 'stopAfterMinutes', 'q-stop-now': 'stopNow',
     'q-save-session': 'saveSession', 'q-sleep-start': 'sleepStart', 'q-sleep-note': 'sleepNote',
-    'q-credit': 'credit', 'q-entry-label': 'title', 'q-entry-sub': 'listen'
+    'q-credit': 'credit', 'q-entry-label': 'title', 'q-entry-sub': 'listen',
+    // the section's own tabs and toolbar (these had no keys, so English mode
+    // left them in Arabic)
+    'q-open-surahs': 'surahs', 'q-open-range': 'ayat', 'q-open-reciter': 'reciter',
+    'q-open-repeat': 'repeat', 'q-open-sleep': 'sleep', 'q-open-sessions': 'sessions',
+    'qo-dl': 'dlOffline', 'qo-mgr': 'loadedQuran'
   };
   Object.keys(map).forEach(function (id) {
     var n = $(id); if (n) n.textContent = t(map[id]);
