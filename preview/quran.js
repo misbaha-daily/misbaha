@@ -213,6 +213,15 @@ function ensureEl() {
   });
   el.addEventListener('waiting', function () { showStatus(t('loading')); });
   el.addEventListener('loadedmetadata', function () { applySeekTo(); });
+  el.addEventListener('canplay', function () {
+    if (!el.dataset.track) return;
+    applySeekTo();
+    if (wantPlay && !manualStop) {
+      wantPlay = false;
+      var p = el.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+  });
   el.addEventListener('playing', function () {
     if (!el.dataset.track) return;
     counterAudio(true);
@@ -233,11 +242,22 @@ function ensureEl() {
 // programmatic plays after async loading.
 function unlock() {
   if (unlocked) return;
+  var a = ensureEl();
+  // Never swap the silent clip into an element that already holds a recitation:
+  // that throws the track and the position away, which is what made an in-page
+  // play start again from the beginning. Only an empty element (or one still
+  // holding the clip) is unlocked.
+  var cur = a.getAttribute('src') || '';
+  if (cur && cur.indexOf('data:') !== 0) { unlocked = true; return; }
   try {
-    var a = ensureEl();
     a.src = SILENT;
     var p = a.play();
-    if (p && p.then) p.then(function () { unlocked = true; try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} }, function () {});
+    if (p && p.then) p.then(function () {
+      unlocked = true;
+      // remove the clip only if it is still the clip: a real track may have
+      // replaced it while this promise was pending
+      if ((a.getAttribute('src') || '').indexOf('data:') === 0) { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} }
+    }, function () {});
   } catch (e) {}
 }
 
@@ -266,6 +286,7 @@ function loadTrack(then) {
     if (el.dataset.track !== tag) {
       el.dataset.track = tag;
       el.dataset.srcAt = String(Date.now());
+      lastGoodCt = 0;
       el.preload = 'auto';
       // stop the outgoing track first: an element still playing the old surah
       // makes playIfPaused() think playback is already running, and the src
@@ -287,7 +308,7 @@ function loadTrack(then) {
 var trackSrc = null, wantPlay = false, seekTo = null, counterAudioOff = false;
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v33';
+var BUILD = 'v34';
 // v33: rebuilt to the design Mohammed set out on 2026-12-25 (app chat).
 // One HTMLAudioElement for the whole session. A manual stop is a direct
 // pause(): the source stays in the element and load() is never called on stop,
@@ -306,6 +327,7 @@ function stale(my) { return my !== sid || manualStop; }
 
 function onElPlay() {
   if (!el.dataset.track) return;
+  unlocked = true;
   manualStop = false;
   S.playing = true;
   hideStatus();
@@ -322,8 +344,12 @@ function onElPause() {
   counterAudio(false);
   S.playing = false; setSession(false); renderPlayer();
   // At the natural end the position is the end itself: resuming there would
-  // stop again at once, so no stop point is recorded.
-  if (!el.ended && isFinite(el.currentTime)) stoppedAt = el.currentTime;
+  // stop again at once, so no stop point is recorded. currentTime is never
+  // zeroed here; if the element reports 0 because its source was lost, the last
+  // position the media clock gave us is kept instead.
+  var pos = el.currentTime;
+  if (!(pos > 0.5) && lastGoodCt > 0.5) pos = lastGoodCt;
+  if (!el.ended && isFinite(pos)) stoppedAt = pos;
   // A pause at the natural end of the file is the end of a segment, not a stop;
   // ended follows it and takes the transition. Any other pause - our button, the
   // lock screen, Control Center, the OS - is a stop that must hold.
@@ -387,6 +413,19 @@ function info() {
   };
 }
 
+// The verse a media position falls in, inside the selected range. Used to keep
+// the resume point exact even if the verse counter moved on.
+function verseAt(sec) {
+  if (!data.audio || !data.audio.ts || sec == null) return 0;
+  for (var i = 0; i < data.audio.ts.length; i++) {
+    var x = data.audio.ts[i];
+    if (sec >= x.from / 1000 - 0.5 && sec <= x.to / 1000) {
+      return (x.v >= S.from && x.v <= S.to) ? x.v : 0;
+    }
+  }
+  return 0;
+}
+
 function playNow() {
   if (!ready) { loadTrack(function () { playNow(); }); return; }
   if (!S.cur || S.cur < S.from || S.cur > S.to) S.cur = S.from;
@@ -406,11 +445,29 @@ function playNow() {
   // a track that ran to its end starts again from the verse the listener is on
   else if (el.ended) { seekTo = startOf(S.cur); stoppedAt = null; }
   // resume exactly where the listener stopped, even deep inside one ayah
-  else if (stoppedAt != null && stoppedAt >= startOf(S.cur) - 0.5 && stoppedAt <= endOf(S.cur)) seekTo = stoppedAt;
+  else if (stoppedAt != null) {
+    // Resume on the exact second the listener stopped on, and put the verse
+    // counter back on the verse that second belongs to: no restart from the top
+    // of the verse, no restart from the top of the surah.
+    var vAt = verseAt(stoppedAt);
+    if (vAt) S.cur = vAt;
+    // Seek only if the element is not already standing on the stop point. The
+    // element keeps its position across a pause, so the normal case is a plain
+    // play() - the same thing the lock-screen button does - and resume is as
+    // instant as the lock screen. A redundant seek is what makes iOS take a
+    // visible moment before the sound comes back.
+    if (Math.abs(el.currentTime - stoppedAt) > 0.25) seekTo = stoppedAt;
+  }
   else if (el.ended || Math.abs(el.currentTime - startOf(S.cur)) > 3 || el.currentTime < startOf(S.cur) - 0.2) seekTo = startOf(S.cur);
   stoppedAt = null;
   if (seekTo != null) applySeekTo();
-  setSession(true); renderPlayer();
+  // Start the sound first: the play/playing events redraw the player, so the UI
+  // work never sits between the tap and the audio coming back.
+  setSession(true);
+  // A source that has just been re-attached is not playable yet: play() right
+  // after load() aborts, and the listener then needs a second tap. Wait for the
+  // element instead, with the seek target still pending.
+  if (el.readyState < 2) { wantPlay = true; return; }
   var p = el.play();
   if (p && p.catch) p.catch(function (e) { if (e && e.name === 'AbortError') return; showStatus(t('loadErr'), true); });
 }
@@ -619,7 +676,7 @@ function playFrom(sec, my) {
   var p = el.play(); if (p && p.catch) p.catch(function () {});
 }
 
-var lastCt = 0, FADE_MS = 10000;
+var lastCt = 0, lastGoodCt = 0, FADE_MS = 10000;
 
 function applyFade() {
   if (!el) return;
@@ -648,6 +705,7 @@ function tick() {
   // throttled timer never loses time and a pause never counts.
   if (ct > lastCt && ct - lastCt < 5) S.playingMs += (ct - lastCt) * 1000;
   lastCt = ct;
+  if (ct > 0.5) lastGoodCt = ct;
   if (!hidden) { updateProgress(ct); setSessionPosition(false); }
   applyFade();
   // the sleep timer ends the session as soon as its time is up (the fade has
@@ -1122,7 +1180,8 @@ function init() {
   renderBuild();
 
   $('q-play').addEventListener('click', function () {
-    unlock();
+    // The tap is the gesture; unlock() is only for opening the section and it
+    // never runs again once a track is loaded (see unlock).
     // one code path for both the on-screen button and the lock-screen controls
     if (el && !el.paused && (el.currentSrc || el.src || '').indexOf('data:') !== 0) { pausePlayback(); return; }
     playNow();

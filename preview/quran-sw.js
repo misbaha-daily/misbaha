@@ -3,7 +3,7 @@
    1) تخزين ملفات الواجهة حتى يفتح الموقع دون إنترنت.
    2) تمرير التلاوات من الشبكة أو من الكاش القديم (Cache Storage) عند وجودها.
    لا يخزّن هذا العامل أي صوت تلقائياً. التحميلات الجديدة في IndexedDB عبر quran-offline.js. */
-var APP_CACHE = 'misbaha-app-v33';
+var APP_CACHE = 'misbaha-app-v34';
 var AUDIO_CACHE = 'misbaha-quran-audio-v1';   // يبقى كما هو: لا يُحذف حتى يتأكد النظام الجديد
 var PRECACHE = [
   './',
