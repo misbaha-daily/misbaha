@@ -1205,6 +1205,8 @@ window.__tgReady.then(function () { (function () {
         Array.from(document.querySelectorAll('[data-i18n-aria]')).forEach(function (el) { el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria'))); });
         Array.from(document.querySelectorAll('[data-i18n-ph]')).forEach(function (el) { el.setAttribute('placeholder', T(el.getAttribute('data-i18n-ph'))); });
         $('btn-lang').textContent = isAr ? 'EN' : 'ع';
+        // tell the Quran section (its own module) that the language changed
+        try { document.dispatchEvent(new CustomEvent('misbaha:lang', { detail: l })); } catch (e) {}
         $('btn-lang').setAttribute('aria-label', isAr ? 'English' : 'العربية');
         $('info-ar').hidden = !isAr;
         $('info-en').hidden = isAr;
@@ -1775,7 +1777,7 @@ window.__tgReady.then(function () { (function () {
     </div>
 <script>window.MISBAHA_ASSETS="../";</script>
 <script src="./reciters.js?v=1" defer></script>
-<script src="./quran.js?v=32" defer></script>
+<script src="./quran.js?v=33" defer></script>
 <script src="./quran-offline.js?v=8" defer></script>
 <script>
 // reminders.js reads window.Telegram once at load, so it must wait for __tgReady.

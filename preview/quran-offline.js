@@ -224,7 +224,7 @@
     var base = currentInfo();
     buildSheet();
     body.replaceChildren();
-    title.textContent = 'تحميل للاستماع دون إنترنت';
+    title.textContent = L('تحميل للاستماع دون إنترنت', 'Download for offline listening');
     openSheet();
     if (!base) { body.appendChild(mk('p', 'qo-note', 'اختر سورة أولاً من شاشة السور.')); return; }
     var q = window.MisbahaQuran;
@@ -250,7 +250,7 @@
     var bar = mk('div', 'qo-bar'); var fill = mk('span'); bar.appendChild(fill);
     var pct = mk('div', 'qo-pct', '');
     var btnRow = mk('div', 'qo-btns');
-    var startBtn = mk('button', 'qo-btn gold', 'تحميل');
+    var startBtn = mk('button', 'qo-btn gold', L('تحميل', 'Download'));
     startBtn.type = 'button';
     var cancelBtn = mk('button', 'qo-btn', 'إلغاء'); cancelBtn.type = 'button'; cancelBtn.hidden = true;
     var closeBtn = mk('button', 'qo-btn', 'رجوع'); closeBtn.type = 'button';
@@ -262,7 +262,7 @@
     idbGet(keyOf(info.reciter, info.chapter)).then(function (rec) {
       if (!rec) return;
       sizeLine.textContent = 'محفوظة على جهازك · ' + fmtSize(rec.size);
-      startBtn.textContent = 'إعادة التحميل';
+      startBtn.textContent = L('إعادة التحميل', 'Download again');
       warn.hidden = false;
       warn.textContent = 'هذه السورة محفوظة بالفعل، وتعمل دون إنترنت.';
       var extra = mk('div', 'qo-btns');
@@ -465,6 +465,10 @@
   }
 
   /* ---------- مؤشر الاتصال ---------- */
+  function L(ar, en) {
+    try { return (window.MisbahaQuran && window.MisbahaQuran.lang && window.MisbahaQuran.lang() === 'en') ? en : ar; }
+    catch (e) { return ar; }
+  }
   function paintConn() {
     var pill = $('qo-conn');
     if (!pill) return;
@@ -472,7 +476,7 @@
     pill.className = 'qo-pill' + (on ? '' : ' off');
     pill.replaceChildren();
     var dot = mk('i'); pill.appendChild(dot);
-    pill.appendChild(document.createTextNode(on ? 'متصل' : 'بدون إنترنت'));
+    pill.appendChild(document.createTextNode(on ? L('متصل', 'Connected') : L('بدون إنترنت', 'Offline')));
   }
   function installConnPill() {
     var head = document.querySelector('#quran-page .q-head');
@@ -488,13 +492,23 @@
   }
 
   /* ---------- أزرار المشغل ---------- */
+  function refreshLabels() {
+    var dl = $('qo-dl'), mg = $('qo-mgr');
+    if (dl) dl.textContent = L('تحميل للاستماع دون إنترنت', 'Download for offline listening');
+    if (mg) mg.textContent = L('القرآن المحمّل', 'Downloaded Quran');
+    paintConn();
+    try { document.querySelectorAll('#q-surah-list .qo-act[data-qo-dl]').forEach(function (b) {
+      var saved = b.classList.contains('on');
+      b.innerHTML = saved ? (ICON_OK + '<span>' + L('محفوظة', 'Saved') + '</span>') : (ICON_DL + '<span>' + L('تحميل', 'Download') + '</span>');
+    }); } catch (e) {}
+  }
   function installButtons() {
     var more = $('q-more');
     if (!more || $('qo-dl')) return;
-    var dl = mk('button', 'dhikr-switch', 'تحميل للاستماع دون إنترنت');
+    var dl = mk('button', 'dhikr-switch', L('تحميل للاستماع دون إنترنت', 'Download for offline listening'));
     dl.type = 'button'; dl.id = 'qo-dl';
     dl.addEventListener('click', openDownload);
-    var mg = mk('button', 'dhikr-switch', 'القرآن المحمّل');
+    var mg = mk('button', 'dhikr-switch', L('القرآن المحمّل', 'Downloaded Quran'));
     mg.type = 'button'; mg.id = 'qo-mgr';
     mg.addEventListener('click', openManager);
     more.appendChild(dl); more.appendChild(mg);
@@ -530,8 +544,8 @@
           });
           var lsBtn = mk('button', 'qo-act listen');
           lsBtn.type = 'button';
-          lsBtn.innerHTML = ICON_PLAY + '<span>استماع</span>';
-          lsBtn.setAttribute('aria-label', 'استماع لسورة ' + (row.dataset.name || ch));
+          lsBtn.innerHTML = ICON_PLAY + '<span>' + L('استماع', 'Listen') + '</span>';
+          lsBtn.setAttribute('aria-label', L('استماع لسورة ', 'Listen to surah ') + (row.dataset.name || ch));
           lsBtn.addEventListener('click', function (ev) {
             ev.preventDefault(); ev.stopPropagation();
             if (window.MisbahaQuran && window.MisbahaQuran.listen) window.MisbahaQuran.listen(ch);
@@ -543,7 +557,8 @@
         var dl = acts.querySelector('[data-act="dl"]');
         var has = !!mine[ch];
         dl.className = 'qo-act' + (has ? ' on' : '');
-        dl.innerHTML = has ? (ICON_OK + '<span>محفوظة</span>') : (ICON_DL + '<span>تحميل</span>');
+        dl.setAttribute('data-qo-dl', '1');
+        dl.innerHTML = has ? (ICON_OK + '<span>' + L('محفوظة', 'Saved') + '</span>') : (ICON_DL + '<span>' + L('تحميل', 'Download') + '</span>');
         dl.setAttribute('aria-label', has ? ('سورة ' + (row.dataset.name || ch) + ' محفوظة على الجهاز') : ('تحميل سورة ' + (row.dataset.name || ch)));
         dl.title = has ? 'محفوظة على الجهاز' : 'تحميل للاستماع دون إنترنت';
       });
@@ -577,6 +592,7 @@
   else boot();
 
   window.MisbahaOffline = {
+    refreshLabels: refreshLabels,
     resolve: resolve,
     openDownload: openDownload,
     openManager: openManager,

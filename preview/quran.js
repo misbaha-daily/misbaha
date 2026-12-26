@@ -327,7 +327,7 @@ function loadTrack(then) {
 var trackSrc = null, wantPlay = false, seekTo = null, counterAudioOff = false;
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v39';
+var BUILD = 'v40';
 // v33: rebuilt to the design Mohammed set out on 2026-12-25 (app chat).
 // One HTMLAudioElement for the whole session. A manual stop is a direct
 // pause(): the source stays in the element and load() is never called on stop,
@@ -1163,6 +1163,8 @@ function applyStrings() {
   // the wake-lock, download and retry labels are built in JS, so they need the
   // new language too
   renderWake(); renderDownload(); showRetry(!$('q-retry') || !$('q-retry').hidden);
+  // the offline module owns its own labels; let it re-read the language
+  try { if (window.MisbahaOffline && window.MisbahaOffline.refreshLabels) window.MisbahaOffline.refreshLabels(); } catch (e) {}
   // the player's step arrows follow the reading direction
   if ($('q-prev')) $('q-prev').textContent = ar ? '\u203a' : '\u2039';
   if ($('q-next')) $('q-next').textContent = ar ? '\u2039' : '\u203a';
@@ -1377,6 +1379,8 @@ function restoreOnLoad() {
 }
 
 function bindEntry() {
+  // the site language can change while the section is open
+  document.addEventListener('misbaha:lang', function () { if (window.__quranInit) applyStrings(); });
   var b = $('btn-quran');
   if (b) b.addEventListener('click', open);
   document.addEventListener('keydown', function (e) {
@@ -1389,6 +1393,7 @@ else boot();
 
 window.MisbahaQuran = {
   open: open, close: close, state: S, info: info, playDownloaded: playDownloaded,
+  lang: lang,          // the offline module reads this so its own labels follow the site language
   audioEl: function () { return el; },
   debug: function () {
     return { sid: sid, manualStop: manualStop, playing: S.playing, cur: S.cur, ayahDone: S.ayahDone,
