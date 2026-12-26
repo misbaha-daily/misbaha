@@ -327,7 +327,7 @@ function loadTrack(then) {
 var trackSrc = null, wantPlay = false, seekTo = null, counterAudioOff = false;
 // The build id lives in this file, so a stale cached player shows an old id (or
 // no id at all) instead of looking current.
-var BUILD = 'v41';
+var BUILD = 'v42';
 // v33: rebuilt to the design Mohammed set out on 2026-12-25 (app chat).
 // One HTMLAudioElement for the whole session. A manual stop is a direct
 // pause(): the source stays in the element and load() is never called on stop,
@@ -846,20 +846,21 @@ function renderSurahs(filter) {
     var name = ar ? c.ar : c.en;
     if (q && name.toLowerCase().indexOf(q) < 0 && String(c.id).indexOf(q) < 0 && (c.en || '').toLowerCase().indexOf(q) < 0) return;
     var row = mk('div', 'q-row' + (c.id === S.chapter ? ' sel' : ''));
-    row.setAttribute('role', 'button');
-    row.tabIndex = 0;
     row.dataset.chapter = String(c.id);
     row.dataset.count = String(c.count || 0);
     row.dataset.name = name;
-    row.appendChild(mk('span', 'q-num', String(c.id)));
+    // The row is a plain container. The part that picks the surah is a real
+    // button, so the download/listen buttons the offline module adds are
+    // siblings and never nested inside another button.
+    var pick = mk('button', 'q-row-pick');
+    pick.type = 'button';
+    pick.appendChild(mk('span', 'q-num', String(c.id)));
     var mid = mk('span', 'q-row-main');
     mid.appendChild(mk('span', 'q-row-title', name));
     mid.appendChild(mk('span', 'q-row-sub', c.count + ' ' + t('ayahs')));
-    row.appendChild(mid);
-    row.addEventListener('click', function () { pickSurah(c.id); });
-    row.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickSurah(c.id); }
-    });
+    pick.appendChild(mid);
+    pick.addEventListener('click', function () { pickSurah(c.id); });
+    row.appendChild(pick);
     list.appendChild(row);
   });
   if (!list.children.length) list.appendChild(mk('div', 'q-empty', t('search')));
