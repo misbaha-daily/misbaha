@@ -30,6 +30,11 @@
       start: 'استكمل', done: 'أتممتُ', doneManual: 'تم يدوياً', undo: 'رجوع', doneCounter: 'تم بالعدّ',
       left: 'بقي', of: 'من', remaining0: 'اكتمل',
       dhikrL: 'الذكر', countL: 'العدد', repeatL: 'التكرار', everyDay: 'كل يوم', someDays: 'أيام محددة',
+      nameL: 'اسم الورد', namePh: 'مثال: ورد الاستغفار الصباحي', tabLog: 'سجلّي',
+      logH: 'سجل إنجازات الأوراد', logSub: 'كل يوم وردوده: ما عُدّ بالعداد وما أُتمّ يدوياً.',
+      logEmpty: 'لا سجل بعد. أنجز ورداً اليوم ليظهر هنا.',
+      logDays: 'أيام فيها إنجاز', logCounted: 'مجموع ما عُدّ', logManual: 'إتمام يدوي',
+      logDone: 'مكتمل', logPartial: 'جزئي', logManualShort: 'يدوي',
       save: 'حفظ', saved: 'تم الحفظ', emptyToday: 'لا أوراد اليوم بعد. أضف وردك الأول من «أورادي».',
       goAdd: 'أضف ورداً', emptyMine: 'لم تضف أوراداً بعد.',
       srcL: 'المصدر', srcSuffix: 'مقترح', fixedSrc: 'العدد ثابت',
@@ -50,6 +55,11 @@
       start: 'Continue', done: 'I finished', doneManual: 'Done manually', undo: 'Undo', doneCounter: 'Done by count',
       left: 'left', of: 'of', remaining0: 'Complete',
       dhikrL: 'Dhikr', countL: 'Count', repeatL: 'Repeat', everyDay: 'Every day', someDays: 'Selected days',
+      nameL: 'Wird name', namePh: 'e.g. Morning istighfar', tabLog: 'My log',
+      logH: 'Awrad achievements', logSub: 'Each day and its awrad: what was counted and what was marked done manually.',
+      logEmpty: 'No history yet. Finish a wird today and it appears here.',
+      logDays: 'Days with progress', logCounted: 'Total counted', logManual: 'Manual completions',
+      logDone: 'Done', logPartial: 'Partial', logManualShort: 'manual',
       save: 'Save', saved: 'Saved', emptyToday: 'No awrad today yet. Add your first one from My awrad.',
       goAdd: 'Add a wird', emptyMine: 'You have not added any awrad yet.',
       srcL: 'Source', srcSuffix: 'suggested', fixedSrc: 'Fixed count',
@@ -85,6 +95,14 @@
   function dhikrAt(i) {
     var l = dhikrList();
     return l[i] || null;
+  }
+  // الذكر المحفوظ كنص يغلب على الرقم: لو تغيّرت الفهرسة يبقى الورد على ذكره
+  function resolveIndex(def) {
+    var list = dhikrList();
+    if (def.dhikrAr) {
+      for (var i = 0; i < list.length; i++) if (list[i].ar === def.dhikrAr) return i;
+    }
+    return typeof def.dhikr === 'number' ? def.dhikr : 0;
   }
   function dhikrTitle(d) {
     if (!d) return '';
@@ -128,7 +146,7 @@
 
   // ---- بناء الواجهة ----
   var rootEl = document.getElementById('root');
-  var page = null, bodyEl = null, tabToday = null, tabMine = null, tab = 'today', strip = null;
+  var page = null, bodyEl = null, tabToday = null, tabMine = null, tabLog = null, tab = 'today', strip = null;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -159,11 +177,12 @@
     tabs.setAttribute('role', 'tablist');
     tabToday = el('button', 'aw-tab', T('tabToday'));
     tabMine = el('button', 'aw-tab', T('tabMine'));
-    [tabToday, tabMine].forEach(function (b) {
+    tabLog = el('button', 'aw-tab', T('tabLog'));
+    [tabToday, tabMine, tabLog].forEach(function (b) {
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.addEventListener('click', function () {
-        tab = (b === tabToday) ? 'today' : 'mine';
+        tab = (b === tabToday) ? 'today' : (b === tabMine ? 'mine' : 'log');
         render();
       });
       tabs.appendChild(b);
@@ -352,6 +371,14 @@
     var wrap = el('div', 'aw-form');
     var list = dhikrList();
 
+    var f0 = el('div', 'aw-field');
+    f0.appendChild(el('label', 'aw-label', T('nameL')));
+    var nameEl = el('input', 'aw-input');
+    nameEl.type = 'text'; nameEl.id = 'aw-name'; nameEl.maxLength = 60;
+    nameEl.setAttribute('placeholder', T('namePh'));
+    f0.appendChild(nameEl);
+    wrap.appendChild(f0);
+
     var f1 = el('div', 'aw-field');
     f1.appendChild(el('label', 'aw-label', T('dhikrL')));
     var sel = el('select', 'aw-select');
@@ -403,10 +430,12 @@
       var idx = parseInt(sel.value, 10) || 0;
       var d = dhikrAt(idx);
       var defs = loadDefs();
+      var nm = (nameEl && nameEl.value ? nameEl.value : '').trim().slice(0, 60);
       defs.push({
         id: 'w' + Date.now().toString(36),
         dhikr: idx,
-        title: dhikrTitle(d),
+        dhikrAr: d ? d.ar : '',
+        title: nm || dhikrTitle(d),
         count: n,
         kind: 'personal',
         fixed: false,
@@ -458,6 +487,79 @@
     return row;
   }
 
+  // ---- «سجلّي»: سجل إنجازات الأوراد ----
+  function dayLabel(key) {
+    var p = key.split('-');
+    var d = new Date(+p[0], (+p[1]) - 1, +p[2]);
+    try {
+      var f = new Intl.DateTimeFormat(lang() === 'en' ? 'en-u-nu-latn' : 'ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
+      return f.format(d);
+    } catch (e) { return key; }
+  }
+
+  function renderLog() {
+    var days = loadDays();
+    var defs = loadDefs();
+    var byId = {};
+    defs.forEach(function (d) { byId[d.id] = d; });
+
+    var keys = Object.keys(days).filter(function (k) {
+      var rec = days[k] || {};
+      return Object.keys(rec).some(function (id) { var r = rec[id]; return r && ((r.c || 0) > 0 || r.m); });
+    }).sort().reverse();
+
+    var totalCounted = 0, totalManual = 0;
+    keys.forEach(function (k) {
+      var rec = days[k] || {};
+      Object.keys(rec).forEach(function (id) {
+        var r = rec[id] || {};
+        totalCounted += r.c || 0;
+        if (r.m) totalManual++;
+      });
+    });
+
+    bodyEl.appendChild(el('h3', 'aw-h', T('logH')));
+    bodyEl.appendChild(el('div', 'aw-sub', T('logSub')));
+
+    var cards = el('div', 'stats-cards aw-log-cards');
+    [['logDays', keys.length], ['logCounted', totalCounted], ['logManual', totalManual]].forEach(function (p) {
+      var c = el('div', 'scard');
+      c.appendChild(el('b', null, String(p[1])));
+      c.appendChild(el('span', null, T(p[0])));
+      cards.appendChild(c);
+    });
+    bodyEl.appendChild(cards);
+
+    if (!keys.length) {
+      bodyEl.appendChild(el('div', 'aw-sub', T('logEmpty')));
+      return;
+    }
+
+    keys.slice(0, 60).forEach(function (k) {
+      bodyEl.appendChild(el('div', 'day-head', dayLabel(k)));
+      var rec = days[k] || {};
+      Object.keys(rec).forEach(function (id) {
+        var r = rec[id] || {};
+        var def = byId[id];
+        var title = def ? (def.title || dhikrTitle(dhikrAt(resolveIndex(def)))) : (r.t || '');
+        if (!title) return;
+        var counted = r.c || 0;
+        var target = def ? def.count : (r.g || 0);
+        var row = el('div', 'session-row');
+        var name = el('div', 's-dhikr', title);
+        row.appendChild(name);
+        var meta = el('div', 's-meta');
+        var n = el('span', 's-n', counted + (target ? ' / ' + target : ''));
+        n.setAttribute('dir', 'ltr');
+        meta.appendChild(n);
+        var sub = el('span', 's-t', r.m ? T('logManualShort') : (target && counted >= target ? T('logDone') : T('logPartial')));
+        meta.appendChild(sub);
+        row.appendChild(meta);
+        bodyEl.appendChild(row);
+      });
+    });
+  }
+
   // ---- أفعال ----
   function addFromTemplate(t) {
     var defs = loadDefs();
@@ -465,6 +567,7 @@
     defs.push({
       id: 'w' + Date.now().toString(36),
       dhikr: t.dhikr,
+      dhikrAr: d ? d.ar : '',
       title: dhikrTitle(d),
       count: t.count,
       kind: t.fixed ? 'fixed' : 'suggested',
@@ -486,7 +589,7 @@
     if (left <= 0) return;
     write(ACT_KEY, { id: def.id, dateKey: todayKey(), at: Date.now() });
     lastInit = false; lastCount = 0; lastTarget = left; lastRound = 1;
-    b.set(def.dhikr, left);
+    b.set(resolveIndex(def), left);
     hide();
     tick();
   }
@@ -570,11 +673,15 @@
     if (h) h.textContent = T('title');
     tabToday.textContent = T('tabToday');
     tabMine.textContent = T('tabMine');
+    if (tabLog) tabLog.textContent = T('tabLog');
     tabToday.setAttribute('aria-selected', tab === 'today' ? 'true' : 'false');
     tabMine.setAttribute('aria-selected', tab === 'mine' ? 'true' : 'false');
+    if (tabLog) tabLog.setAttribute('aria-selected', tab === 'log' ? 'true' : 'false');
     bodyEl.textContent = '';
     bodyEl.scrollTop = 0;
-    if (tab === 'today') renderToday(); else renderMine();
+    if (tab === 'today') renderToday();
+    else if (tab === 'mine') renderMine();
+    else renderLog();
     renderStrip();
   }
 
