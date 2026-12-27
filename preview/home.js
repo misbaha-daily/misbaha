@@ -10,7 +10,7 @@
 
   var S = {
     ar: {
-      menu: 'القائمة', close: 'إغلاق', title: 'القائمة',
+      menu: 'القائمة', close: 'إغلاق', title: 'القائمة', build: 'الإصدار',
       m1: 'المسبحة', m1s: 'عدّادك الحالي',
       m2: 'القرآن الكريم', m2s: 'تلاوة واستماع',
       m3: 'أورادي', m3s: 'أورادك وتقدّمك اليومي',
@@ -23,7 +23,7 @@
       about: 'عن الموقع', aboutS: 'عن مِسْبَحَة'
     },
     en: {
-      menu: 'Menu', close: 'Close', title: 'Menu',
+      menu: 'Menu', close: 'Close', title: 'Menu', build: 'Build',
       m1: 'Misbaha', m1s: 'Your counter',
       m2: 'Quran', m2s: 'Recitation & listening',
       m3: 'My awrad', m3s: 'Your daily awrad',
@@ -51,6 +51,7 @@
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg>'
   };
 
+  var BUILD = 'v49';   // يُحدَّث مع كل بناء، ويظهر في أسفل الرئيسية
   var rootEl = document.getElementById('root');
   var grid = null, menuPage = null, menuBtn = null, menuBody = null;
 
@@ -108,6 +109,10 @@
     }));
     grid.appendChild(card('users', T('m4'), T('m4s'), { soon: true }));
     controls.insertAdjacentElement('afterend', grid);
+    var ver = el('div', 'home-build');
+    ver.id = 'home-build';
+    ver.textContent = T('build') + ' ' + BUILD;
+    grid.insertAdjacentElement('afterend', ver);
   }
 
   function menuRow(icon, name, desc, fn) {
@@ -209,6 +214,8 @@
         if (tag) tag.textContent = T('soon');
       }
     }
+    var vb = document.getElementById('home-build');
+    if (vb) vb.textContent = T('build') + ' ' + BUILD;
     if (menuPage) {
       var h = menuPage.querySelector('#hm-heading');
       if (h) h.textContent = T('title');
