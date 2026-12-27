@@ -623,6 +623,7 @@ body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body
 }
 
 </style>
+<link rel="stylesheet" href="./awrad.css?v=45">
 </head>
 <body>
 <div dir="rtl" lang="ar" class="misbaha" id="root">
@@ -1222,6 +1223,7 @@ window.__tgReady.then(function () { (function () {
             fmtMonth = new Intl.DateTimeFormat(l + '-u-nu-latn', { month: 'long' });
         } catch (e) {}
         if (ready) { render(); if (rootEl.classList.contains('stats-open')) renderStats(); }
+        try { if (window.MisbahaAwrad && window.MisbahaAwrad.onLang) window.MisbahaAwrad.onLang(); } catch (e) {}
     }
     $('btn-lang').addEventListener('click', function () { applyLang(lang === 'ar' ? 'en' : 'ar'); buzz('tap'); });
 
@@ -1280,6 +1282,8 @@ window.__tgReady.then(function () { (function () {
             items[j].querySelector('.d-src').textContent = lang === 'en' ? dd.src : dd.srcAr;
         }
         Array.from(document.querySelectorAll('#dhikr-list .cat-head')).forEach(function (h) { h.textContent = CATS[+h.getAttribute('data-cat')][lang]; });
+        // قسم «أورادي» يقرأ العدّاد فقط، ولا يغيّر سلوكه
+        try { if (window.MisbahaAwrad && window.MisbahaAwrad.tick) window.MisbahaAwrad.tick(); } catch (e) {}
     }
 
     function setState(next) {
@@ -1541,6 +1545,22 @@ window.__tgReady.then(function () { (function () {
         update({ target: t, count: 0, round: 1 });
         buzz('tap');
     }
+
+    // ---- جسر قسم «أورادي»: قراءة الحالة وضبط الورد فقط. لا يغيّر أي وظيفة قائمة. ----
+    window.MisbahaWird = {
+        state: function () {
+            return ready ? { count: state.count, target: state.target, round: state.round, dhikr: state.dhikr, lang: lang } : null;
+        },
+        dhikr: function () {
+            return ADHKAR.map(function (d) { return { ar: d.ar, name: d.name, src: d.src, srcAr: d.srcAr, custom: !!d.custom, cat: d.cat }; });
+        },
+        set: function (dhikrIndex, target) {
+            if (!ready || dhikrIndex == null) return false;
+            if (state.count > 0) logSession(state.dhikr, state.count);
+            update({ dhikr: dhikrIndex, target: target, count: 0, round: 1 });
+            return true;
+        }
+    };
     function doReset() {
         hideResetConfirm();
         if (state.count > 0 || state.today > 0) logSession(state.dhikr, state.count);
@@ -1834,8 +1854,9 @@ window.__tgReady.then(function () { (function () {
         <button type="button" class="rc-no" id="reset-confirm-no" data-i18n="cancel">إلغاء</button>
     </div>
 <script>window.MISBAHA_ASSETS="../";</script>
+<script src="./awrad.js?v=45" defer></script>
 <script src="./reciters.js?v=1" defer></script>
-<script src="./quran.js?v=37" defer></script>
+<script src="./quran.js?v=45" defer></script>
 <script src="./quran-offline.js?v=8" defer></script>
 <script>
 // reminders.js reads window.Telegram once at load, so it must wait for __tgReady.
