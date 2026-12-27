@@ -650,6 +650,7 @@
     } else {
       lastInit = false;
     }
+    try { if (window.MisbahaGroups && window.MisbahaGroups.tick) window.MisbahaGroups.tick(); } catch (e) {}
     renderStrip();
   }
 
@@ -696,6 +697,8 @@
   function init() {
     build();
     renderStrip();
+    // نهيّئ مرجع العدّ قبل أول ضغطة، حتى لا تُحتسب أول ضغطة صفراً
+    try { tick(); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

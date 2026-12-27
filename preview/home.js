@@ -11,7 +11,7 @@
   var S = {
     ar: {
       menu: 'القائمة', close: 'إغلاق', title: 'القائمة', build: 'الإصدار',
-      m1: 'المسبحة', m1s: 'عدّادك الحالي',
+      m1: 'المسبحة', m1s: 'سجلّك وتفاصيل تسبيحك',
       m2: 'القرآن الكريم', m2s: 'تلاوة واستماع',
       m3: 'أورادي', m3s: 'أورادك وتقدّمك اليومي',
       m4: 'مجموعات الاستغفار', m4s: 'استغفروا معاً وتابعوا مجموعكم', soon: 'قريباً',
@@ -24,7 +24,7 @@
     },
     en: {
       menu: 'Menu', close: 'Close', title: 'Menu', build: 'Build',
-      m1: 'Misbaha', m1s: 'Your counter',
+      m1: 'Misbaha', m1s: 'Your log and details',
       m2: 'Quran', m2s: 'Recitation & listening',
       m3: 'My awrad', m3s: 'Your daily awrad',
       m4: 'Istighfar groups', m4s: 'Count together', soon: 'Soon',
@@ -51,7 +51,7 @@
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg>'
   };
 
-  var BUILD = 'v49';   // يُحدَّث مع كل بناء، ويظهر في أسفل الرئيسية
+  var BUILD = 'v50';   // يُحدَّث مع كل بناء، ويظهر في أسفل الرئيسية
   var rootEl = document.getElementById('root');
   var grid = null, menuPage = null, menuBtn = null, menuBody = null;
 
@@ -88,14 +88,10 @@
     if (!controls) return;
     grid = el('div', 'home-grid');
     grid.id = 'home-grid';
+    // «المسبحة» تفتح تفاصيل تسبيحك (سجلّي): الجلسات والإحصاءات
     grid.appendChild(card('misbaha', T('m1'), T('m1s'), {
       now: true,
-      onClick: function () {
-        var app = document.querySelector('.app');
-        if (app) app.scrollTop = 0;
-        var c = document.getElementById('counter');
-        if (c) c.focus({ preventScroll: true });
-      }
+      onClick: function () { click('btn-stats'); }
     }));
     grid.appendChild(card('quran', T('m2'), T('m2s'), { onClick: function () { click('btn-quran'); } }));
     grid.appendChild(card('awrad', T('m3'), T('m3s'), {
@@ -107,7 +103,12 @@
         }, 350);
       }
     }));
-    grid.appendChild(card('users', T('m4'), T('m4s'), { soon: true }));
+    grid.appendChild(card('users', T('m4'), T('m4s'), {
+      onClick: function () {
+        if (window.MisbahaGroups && window.MisbahaGroups.show) { window.MisbahaGroups.show(); return; }
+        setTimeout(function () { if (window.MisbahaGroups && window.MisbahaGroups.show) window.MisbahaGroups.show(); }, 350);
+      }
+    }));
     controls.insertAdjacentElement('afterend', grid);
     var ver = el('div', 'home-build');
     ver.id = 'home-build';
