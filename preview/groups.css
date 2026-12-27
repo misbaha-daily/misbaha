@@ -6,3 +6,6 @@
 .groups-page .gr-count { flex: none; font-size: 17px; font-weight: 800; color: var(--gold-hi); font-variant-numeric: tabular-nums; min-width: 34px; text-align: center; }
 .groups-page .aw-row .aw-btn { padding: 7px 10px; }
 .misbaha.light .groups-page .gr-local { background: rgba(169,131,44,.12); }
+
+.groups-page .gr-sabbih { width: 100%; margin-top: 4px; padding: 12px 14px; font-size: 15px; }
+.groups-page .gr-sabbih-note { text-align: center; margin: 6px 0 2px; }

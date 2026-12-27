@@ -28,6 +28,7 @@
       countedNote: 'يُحتسب من عدادك عندما يكون الذكر استغفاراً. الإتمام اليدوي لا يُحتسب.',
       confirmRemove: 'إزالة هذا العضو؟', confirmClose: 'إغلاق المجموعة للجميع؟',
       codeErr: 'الرمز غير صحيح', nameErr: 'اكتب اسمك أولاً', created: 'تم إنشاء المجموعة',
+      sabbih: 'سبّح الآن', sabbihNote: 'كل استغفار من العدّاد يصل إلى مجموعتك مباشرة.',
       noGroup: 'لست في مجموعة بعد.', left: 'بقي', membersMax: 'حتى 10 أعضاء في النسخة التجريبية',
       joinViaLink: 'دعوة للانضمام إلى', already: 'أنت عضو بالفعل.', refresh: 'تحديث',
       localJoin: 'هذا رابط دعوة. النسخة التجريبية تحفظ البيانات على جهاز واحد فقط، فطلب الانضمام من جهاز صديق يعمل بعد ربط قاعدة البيانات. تقدر تجرّب التدفق كامل على هذا الجهاز.',
@@ -51,6 +52,7 @@
       countedNote: 'Counted from your counter when the dhikr is istighfar. Manual completion never counts.',
       confirmRemove: 'Remove this member?', confirmClose: 'Close the group for everyone?',
       codeErr: 'That code is not valid', nameErr: 'Enter your name first', created: 'Group created',
+      sabbih: 'Count now', sabbihNote: 'Every istighfar you count goes straight to your group.',
       noGroup: 'You are not in a group yet.', left: 'left', membersMax: 'Up to 10 members in this preview',
       joinViaLink: 'Invitation to join', already: 'You are already a member.', refresh: 'Refresh',
       localJoin: 'This is an invite link. The preview stores data on one device only, so a friend’s request works once the database is connected. You can still try the full flow on this device.',
@@ -306,6 +308,30 @@
     bodyEl.appendChild(f);
   }
 
+  function istighfarIndex() {
+    try {
+      var list = window.MisbahaWird.dhikr();
+      for (var i = 0; i < list.length; i++) {
+        var bare = String(list[i].ar).replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, '');
+        if (/أستغفر/.test(bare)) return i;
+      }
+    } catch (e) {}
+    return -1;
+  }
+
+  function sabbihNow() {
+    var b = window.MisbahaWird;
+    if (!b || !b.state) return;
+    var st = b.state();
+    var idx = istighfarIndex();
+    if (idx >= 0 && st && st.dhikr !== idx) b.set(idx, st.target || 100);
+    hide();
+    var app = document.querySelector('.app');
+    if (app) app.scrollTop = 0;
+    var c = document.getElementById('counter');
+    if (c) { try { c.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
   function renderGroup(g) {
     var api = window.MisbahaGroupsAPI;
     var me = api.me();
@@ -340,6 +366,12 @@
     card.appendChild(meta);
     card.appendChild(el('div', 'aw-note', T('countedNote')));
     bodyEl.appendChild(card);
+
+    // سبّح الآن: يفتح عدّاد المسبحة على الاستغفار، والعدّ يصل للمجموعة مباشرة
+    var sbtn = btn(T('sabbih'), 'primary gr-sabbih', sabbihNow);
+    sbtn.id = 'gr-sabbih';
+    bodyEl.appendChild(sbtn);
+    bodyEl.appendChild(el('div', 'aw-sub gr-sabbih-note', T('sabbihNote')));
 
     // رابط الدعوة
     bodyEl.appendChild(el('h3', 'aw-h', T('invite')));
