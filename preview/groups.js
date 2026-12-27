@@ -29,6 +29,15 @@
       confirmRemove: 'إزالة هذا العضو؟', confirmClose: 'إغلاق المجموعة للجميع؟',
       codeErr: 'الرمز غير صحيح', nameErr: 'اكتب اسمك أولاً', created: 'تم إنشاء المجموعة',
       sabbih: 'سبّح الآن', sabbihNote: 'كل استغفار من العدّاد يصل إلى مجموعتك مباشرة.',
+      istighfarBtn: 'استغفر الله', myToday: 'استغفارك اليوم', myDays: 'أيام مشاركتك',
+      noDouble: 'الضغط هنا يُحسب للمجموعة فقط، ولا يُضاعف سجلّك الشخصي.',
+      board: 'لوحة المشاركة اليوم', rankNote: 'الترتيب للمشاركة اليومية فقط، وليس تفضيلاً لأحد على أحد.',
+      rankingHidden: 'الترتيب مخفي في هذه المجموعة.', showRanking: 'إظهار الترتيب', hideRanking: 'إخفاء الترتيب',
+      daysShort: 'أيام', settingsH: 'إعدادات المجموعة', save: 'حفظ', saved: 'تم الحفظ',
+      goalDone: 'تم الهدف ✓', noGoal: 'لا هدف يومي، وهو اختياري.',
+      goalCongrats: 'وصلت المجموعة إلى هدف اليوم', cheerStart: 'ابدأ بأول استغفار، والباقي يأتي.',
+      cheerStreak: 'مشاركتك متتابعة، بارك الله فيك.', cheerGo: 'استمر، خطوة كل يوم تكفي.',
+      cheerGoal: 'هدف اليوم تحقق، تقبّل الله منكم جميعاً.',
       noGroup: 'لست في مجموعة بعد.', left: 'بقي', membersMax: 'حتى 10 أعضاء في النسخة التجريبية',
       joinViaLink: 'دعوة للانضمام إلى', already: 'أنت عضو بالفعل.', refresh: 'تحديث',
       localJoin: 'هذا رابط دعوة. النسخة التجريبية تحفظ البيانات على جهاز واحد فقط، فطلب الانضمام من جهاز صديق يعمل بعد ربط قاعدة البيانات. تقدر تجرّب التدفق كامل على هذا الجهاز.',
@@ -53,6 +62,15 @@
       confirmRemove: 'Remove this member?', confirmClose: 'Close the group for everyone?',
       codeErr: 'That code is not valid', nameErr: 'Enter your name first', created: 'Group created',
       sabbih: 'Count now', sabbihNote: 'Every istighfar you count goes straight to your group.',
+      istighfarBtn: 'Astaghfirullah', myToday: 'your istighfar today', myDays: 'Your days',
+      noDouble: 'Taps here count for the group only and never double your personal log.',
+      board: 'Today’s board', rankNote: 'This is today’s participation only, never a judgement of anyone.',
+      rankingHidden: 'Ranking is hidden in this group.', showRanking: 'Show ranking', hideRanking: 'Hide ranking',
+      daysShort: 'days', settingsH: 'Group settings', save: 'Save', saved: 'Saved',
+      goalDone: 'Goal reached ✓', noGoal: 'No daily goal — it is optional.',
+      goalCongrats: 'The group reached today’s goal', cheerStart: 'Start with one istighfar; the rest follows.',
+      cheerStreak: 'You are showing up consistently.', cheerGo: 'Keep going, one small step a day is enough.',
+      cheerGoal: 'Today’s goal is complete, may Allah accept it from all of you.',
       noGroup: 'You are not in a group yet.', left: 'left', membersMax: 'Up to 10 members in this preview',
       joinViaLink: 'Invitation to join', already: 'You are already a member.', refresh: 'Refresh',
       localJoin: 'This is an invite link. The preview stores data on one device only, so a friend’s request works once the database is connected. You can still try the full flow on this device.',
@@ -91,7 +109,7 @@
     byInvite: function (c) { var d = read(); c = String(c || '').trim().toUpperCase(); return d.groups.filter(function (g) { return g.invite === c; })[0] || null; },
     create: function (o) {
       var d = read();
-      var g = { id: 'g' + Date.now().toString(36), name: String(o.name || '').slice(0, 40), desc: String(o.desc || '').slice(0, 120), goal: Math.max(0, parseInt(o.goal, 10) || 0), ownerId: d.me.deviceId, invite: code(), closed: false, createdAt: Date.now() };
+      var g = { id: 'g' + Date.now().toString(36), name: String(o.name || '').slice(0, 40), desc: String(o.desc || '').slice(0, 120), goal: Math.max(0, parseInt(o.goal, 10) || 0), ownerId: d.me.deviceId, invite: code(), closed: false, showRanking: true, createdAt: Date.now() };
       d.groups.push(g);
       d.members.push({ id: 'm' + Date.now().toString(36), groupId: g.id, deviceId: d.me.deviceId, name: d.me.name || T('you'), status: 'owner', at: Date.now() });
       save(d); return g;
@@ -107,6 +125,31 @@
     setStatus: function (gid, mid, st) { var d = read(); d.members.forEach(function (m) { if (m.id === mid && m.groupId === gid) m.status = st; }); save(d); },
     removeMember: function (gid, mid) { var d = read(); d.members = d.members.filter(function (m) { return !(m.id === mid && m.groupId === gid); }); save(d); },
     closeGroup: function (gid) { var d = read(); d.groups.forEach(function (g) { if (g.id === gid) g.closed = true; }); save(d); },
+    setGoal: function (gid, goal) { var d = read(); d.groups.forEach(function (g) { if (g.id === gid) g.goal = Math.max(0, parseInt(goal, 10) || 0); }); save(d); },
+    setRanking: function (gid, on) { var d = read(); d.groups.forEach(function (g) { if (g.id === gid) g.showRanking = !!on; }); save(d); },
+    // ضغطة داخل المجموعة: تُسجَّل للمجموعة فقط، ولا تلمس سجل المسبحة الشخصي
+    addSelf: function (gid, n) {
+      var d = read(), day = today(), changed = false;
+      d.members.forEach(function (m) {
+        if (m.groupId === gid && m.deviceId === d.me.deviceId && (m.status === 'active' || m.status === 'owner')) {
+          var k = keyOf(gid, m.id, day);
+          d.counts[k] = Math.max(0, (d.counts[k] || 0) + (n || 1));
+          changed = true;
+        }
+      });
+      if (changed) save(d);
+      return changed;
+    },
+    days: function (gid) {
+      var d = read(), out = {};
+      Object.keys(d.counts).forEach(function (k) {
+        var p = k.split('|');
+        if (p[0] !== gid || !d.counts[k]) return;
+        out[p[1]] = out[p[1]] || {};
+        out[p[1]][p[2]] = true;
+      });
+      return out;
+    },
     counts: function (gid, day) {
       var d = read(), out = {};
       Object.keys(d.counts).forEach(function (k) {
@@ -336,44 +379,105 @@
     var api = window.MisbahaGroupsAPI;
     var me = api.me();
     var counts = api.counts(g.id);
+    var daysMap = api.days(g.id);
     var mem = api.members(g.id);
     var total = 0;
     mem.forEach(function (m) { total += counts[m.id] || 0; });
+    var mine = null;
+    mem.forEach(function (m) { if (m.deviceId === me.deviceId) mine = m; });
+    var myCount = mine ? (counts[mine.id] || 0) : 0;
+    var myDays = mine && daysMap[mine.id] ? Object.keys(daysMap[mine.id]).length : 0;
+    var goalHit = g.goal > 0 && total >= g.goal;
 
-    var card = el('div', 'aw-card');
-    var top = el('div', 'aw-top');
-    top.appendChild(el('span', 'aw-badge', T('owner') === '' ? '' : g.name));
-    card.appendChild(top);
-    if (g.desc) card.appendChild(el('div', 'aw-src', g.desc));
+    // 1) بطاقة المجموعة: الاسم والإجمالي والهدف
+    var head = el('div', 'gr-head');
+    head.appendChild(el('h3', 'gr-title', g.name));
+    if (g.desc) head.appendChild(el('div', 'aw-src', g.desc));
+    var totalRow = el('div', 'gr-total-row');
+    var tnum = el('b', 'gr-total', String(total));
+    tnum.setAttribute('dir', 'ltr');
+    totalRow.appendChild(tnum);
+    totalRow.appendChild(el('span', null, T('total')));
+    head.appendChild(totalRow);
+    if (g.goal > 0) {
+      var bar = el('div', 'aw-bar gr-goal-bar');
+      var fill = el('i');
+      fill.style.width = Math.min(100, Math.round(total / g.goal * 100)) + '%';
+      bar.appendChild(fill);
+      bar.setAttribute('role', 'progressbar');
+      bar.setAttribute('aria-valuemin', '0');
+      bar.setAttribute('aria-valuemax', String(g.goal));
+      bar.setAttribute('aria-valuenow', String(Math.min(total, g.goal)));
+      head.appendChild(bar);
+      var gm = el('div', 'aw-meta');
+      gm.appendChild(el('span', 'aw-left', goalHit ? T('goalDone') : (T('left') + ' ' + Math.max(0, g.goal - total) + ' ' + T('of') + ' ' + g.goal)));
+      var pc = el('span', null, Math.min(100, Math.round(total / g.goal * 100)) + '%');
+      pc.setAttribute('dir', 'ltr');
+      gm.appendChild(pc);
+      head.appendChild(gm);
+    } else {
+      head.appendChild(el('div', 'aw-sub', T('noGoal')));
+    }
+    bodyEl.appendChild(head);
 
-    var bar = el('div', 'aw-bar');
-    var fill = el('i');
-    var pct = g.goal > 0 ? Math.min(100, Math.round(total / g.goal * 100)) : 0;
-    fill.style.width = pct + '%';
-    bar.appendChild(fill);
-    bar.setAttribute('role', 'progressbar');
-    bar.setAttribute('aria-valuemin', '0');
-    bar.setAttribute('aria-valuemax', String(g.goal || 0));
-    bar.setAttribute('aria-valuenow', String(total));
-    card.appendChild(bar);
+    // 2) مسبحة داخل المجموعة
+    var sab = el('div', 'gr-sab');
+    var sbtn = el('button', 'gr-tap');
+    sbtn.type = 'button';
+    sbtn.id = 'gr-tap';
+    sbtn.setAttribute('aria-label', T('sabbih'));
+    sbtn.appendChild(el('span', 'gr-tap-txt', T('istighfarBtn')));
+    sbtn.addEventListener('click', function () {
+      window.MisbahaGroupsAPI.addSelf(g.id, 1);
+      render();
+    });
+    sab.appendChild(sbtn);
+    var myrow = el('div', 'gr-mine');
+    var mnum = el('b', null, String(myCount));
+    mnum.setAttribute('dir', 'ltr');
+    myrow.appendChild(mnum);
+    myrow.appendChild(el('span', null, T('myToday')));
+    sab.appendChild(myrow);
+    sab.appendChild(el('div', 'aw-note gr-mine-note', T('myDays') + ' ' + myDays));
+    sab.appendChild(el('div', 'aw-note gr-mine-note', T('noDouble')));
+    bodyEl.appendChild(sab);
 
-    var meta = el('div', 'aw-meta');
-    var leftN = Math.max(0, (g.goal || 0) - total);
-    meta.appendChild(el('span', 'aw-left', g.goal > 0 ? (T('left') + ' ' + leftN + ' ' + T('of') + ' ' + g.goal) : ''));
-    var num = el('span', null, total + (g.goal ? ' / ' + g.goal : ''));
-    num.setAttribute('dir', 'ltr');
-    meta.appendChild(num);
-    card.appendChild(meta);
-    card.appendChild(el('div', 'aw-note', T('countedNote')));
-    bodyEl.appendChild(card);
+    // 3) التشجيع
+    var cheer = el('div', 'gr-cheer');
+    cheer.appendChild(el('span', null, cheerLine(total, goalHit, myCount, myDays)));
+    bodyEl.appendChild(cheer);
+    if (goalHit) bodyEl.appendChild(el('div', 'gr-badge gr-goal-hit', '✦ ' + T('goalCongrats')));
 
-    // سبّح الآن: يفتح عدّاد المسبحة على الاستغفار، والعدّ يصل للمجموعة مباشرة
-    var sbtn = btn(T('sabbih'), 'primary gr-sabbih', sabbihNow);
-    sbtn.id = 'gr-sabbih';
-    bodyEl.appendChild(sbtn);
-    bodyEl.appendChild(el('div', 'aw-sub gr-sabbih-note', T('sabbihNote')));
+    // 4) الترتيب
+    var ranked = mem.slice().sort(function (a, b) { return (counts[b.id] || 0) - (counts[a.id] || 0); });
+    bodyEl.appendChild(el('h3', 'aw-h', T('board')));
+    if (g.showRanking === false) {
+      bodyEl.appendChild(el('div', 'aw-sub', T('rankingHidden')));
+    } else {
+      ranked.forEach(function (m, i) {
+        var r = el('div', 'aw-row gr-rank' + (m.deviceId === me.deviceId ? ' me' : ''));
+        var pos = el('span', 'gr-pos', String(i + 1));
+        r.appendChild(pos);
+        var main = el('div', 'aw-row-main');
+        main.appendChild(el('div', 'aw-row-title', m.name + (m.deviceId === me.deviceId ? ' · ' + T('you') : '')));
+        var dcount = daysMap[m.id] ? Object.keys(daysMap[m.id]).length : 0;
+        main.appendChild(el('div', 'aw-row-meta', T('daysShort') + ' ' + dcount));
+        r.appendChild(main);
+        var n = el('b', 'gr-count', String(counts[m.id] || 0));
+        n.setAttribute('dir', 'ltr');
+        r.appendChild(n);
+        if (isOwner(g) && m.status !== 'owner') {
+          r.appendChild(btn('✕', 'danger', function () {
+            if (!window.confirm(T('confirmRemove'))) return;
+            api.removeMember(g.id, m.id); render();
+          }));
+        }
+        bodyEl.appendChild(r);
+      });
+      bodyEl.appendChild(el('div', 'aw-note', T('rankNote')));
+    }
 
-    // رابط الدعوة
+    // 5) رابط الدعوة
     bodyEl.appendChild(el('h3', 'aw-h', T('invite')));
     var link = location.origin + location.pathname + '?join=' + g.invite;
     var row = el('div', 'aw-row');
@@ -390,35 +494,39 @@
     }));
     bodyEl.appendChild(row);
 
-    // الأعضاء
-    bodyEl.appendChild(el('h3', 'aw-h', T('members') + ' (' + mem.length + ')'));
-    mem.forEach(function (m) {
-      var r = el('div', 'aw-row');
-      var main = el('div', 'aw-row-main');
-      var nm = el('div', 'aw-row-title', m.name + (m.deviceId === me.deviceId ? ' · ' + T('you') : ''));
-      main.appendChild(nm);
-      if (m.status === 'owner') main.appendChild(el('div', 'aw-row-meta', T('owner')));
-      r.appendChild(main);
-      var n = el('b', 'gr-count', String(counts[m.id] || 0));
-      n.setAttribute('dir', 'ltr');
-      r.appendChild(n);
-      if (isOwner(g) && m.status !== 'owner') {
-        r.appendChild(btn('✕', 'danger', function () {
-          if (!window.confirm(T('confirmRemove'))) return;
-          api.removeMember(g.id, m.id); render();
-        }));
-      }
-      bodyEl.appendChild(r);
-    });
-
+    // 6) إعدادات المنشئ
     if (isOwner(g)) {
-      bodyEl.appendChild(el('h3', 'aw-h', T('close2')));
+      bodyEl.appendChild(el('h3', 'aw-h', T('settingsH')));
+      var sf = el('div', 'aw-form');
+      var gw = el('div', 'aw-field');
+      gw.appendChild(el('label', 'aw-label', T('goalL')));
+      var gi = el('input', 'aw-input');
+      gi.type = 'number'; gi.min = '0'; gi.max = '1000000'; gi.id = 'gr-goal-set';
+      gi.value = String(g.goal || 0);
+      gi.inputMode = 'numeric';
+      gw.appendChild(gi);
+      sf.appendChild(gw);
+      var gb = btn(T('save'), '', function () { api.setGoal(g.id, gi.value); notice = T('saved'); render(); });
+      sf.appendChild(gb);
+      var rw = el('div', 'aw-field');
+      var rb = btn((g.showRanking === false ? T('showRanking') : T('hideRanking')), '', function () { api.setRanking(g.id, g.showRanking === false); render(); });
+      rb.id = 'gr-rank-toggle';
+      rw.appendChild(rb);
+      sf.appendChild(rw);
+      bodyEl.appendChild(sf);
       bodyEl.appendChild(btn(T('close2'), 'danger', function () {
         if (!window.confirm(T('confirmClose'))) return;
         api.closeGroup(g.id); render();
       }));
     }
     if (g.closed) bodyEl.appendChild(el('div', 'aw-sub', T('closedNote')));
+  }
+
+  function cheerLine(total, goalHit, myCount, myDays) {
+    if (goalHit) return T('cheerGoal');
+    if (!total) return T('cheerStart');
+    if (myDays >= 3) return T('cheerStreak');
+    return T('cheerGo');
   }
 
   function renderRequests(g) {
