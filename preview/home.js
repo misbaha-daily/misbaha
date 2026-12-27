@@ -14,7 +14,7 @@
       m1: 'المسبحة', m1s: 'عدّادك الحالي',
       m2: 'القرآن الكريم', m2s: 'تلاوة واستماع',
       m3: 'أورادي', m3s: 'أورادك وتقدّمك اليومي',
-      m4: 'تحدياتي', m4s: 'تحديات يومية وأسبوعية', soon: 'قريباً',
+      m4: 'مجموعات الاستغفار', m4s: 'استغفروا معاً وتابعوا مجموعكم', soon: 'قريباً',
       log: 'سجلّي', logS: 'إحصاءاتك وجلساتك',
       set: 'الإعدادات', setS: 'الصوت والوضع والهدف',
       rem: 'التذكيرات', remS: 'الصلاة والورد',
@@ -27,7 +27,7 @@
       m1: 'Misbaha', m1s: 'Your counter',
       m2: 'Quran', m2s: 'Recitation & listening',
       m3: 'My awrad', m3s: 'Your daily awrad',
-      m4: 'Challenges', m4s: 'Daily & weekly', soon: 'Soon',
+      m4: 'Istighfar groups', m4s: 'Count together', soon: 'Soon',
       log: 'My log', logS: 'Your stats and sessions',
       set: 'Settings', setS: 'Sound, theme and goal',
       rem: 'Reminders', remS: 'Prayer and wird',
@@ -42,6 +42,7 @@
     misbaha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="6" cy="8" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="18" cy="16" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="6" cy="16" r="2"/></svg>',
     quran: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H10a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 0 3 20.5Z"/><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H14a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h4.5a2.5 2.5 0 0 1 2.5 2.5Z"/></svg>',
     awrad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="m3 6 1.4 1.4L7 4.8"/><path d="m3 12 1.4 1.4L7 10.8"/><path d="m3 18 1.4 1.4L7 16.8"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.3a3.2 3.2 0 0 1 0 5.4"/><path d="M17.5 14.2A5.5 5.5 0 0 1 21.5 20"/></svg>',
     trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5v2a3 3 0 0 0 3 3"/><path d="M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 12v4"/><path d="M10 20h4"/><path d="M10 16h4l.8 4H9.2Z"/></svg>',
     stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 21h18"/><path d="M7 17v-5"/><path d="M12 17V7"/><path d="M17 17v-8"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10 3.05V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>',
@@ -97,9 +98,15 @@
     }));
     grid.appendChild(card('quran', T('m2'), T('m2s'), { onClick: function () { click('btn-quran'); } }));
     grid.appendChild(card('awrad', T('m3'), T('m3s'), {
-      onClick: function () { if (window.MisbahaAwrad && window.MisbahaAwrad.show) window.MisbahaAwrad.show(); }
+      onClick: function () {
+        if (window.MisbahaAwrad && window.MisbahaAwrad.show) { window.MisbahaAwrad.show(); return; }
+        // الوحدة قد تكون تأخّرت في التحميل: نحاول مرة أخرى قبل الاستسلام
+        setTimeout(function () {
+          if (window.MisbahaAwrad && window.MisbahaAwrad.show) window.MisbahaAwrad.show();
+        }, 350);
+      }
     }));
-    grid.appendChild(card('trophy', T('m4'), T('m4s'), { soon: true }));
+    grid.appendChild(card('users', T('m4'), T('m4s'), { soon: true }));
     controls.insertAdjacentElement('afterend', grid);
   }
 
