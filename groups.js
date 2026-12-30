@@ -927,7 +927,11 @@
   window.MisbahaGroups = { show: show, hide: hide, tick: tick };
 
   // تهيئة مرجع العدّ عند التحميل: أول ضغطة بعدها تُحتسب كاملة
-  function init() { try { tick(); } catch (e) {} }
+  function init() {
+    try { tick(); } catch (e) {}
+    // دعوة بالرابط: افتح صفحة المجموعات مباشرة بدل أن يبحث الصديق عنها
+    try { if (new URLSearchParams(location.search).get('join')) show(); } catch (e) {}
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
