@@ -53,6 +53,7 @@ window.__tgReady = (function () {
 })();
 </script>
 <link rel="stylesheet" href="./fonts/fonts.css?v=3">
+<link rel="stylesheet" href="./quran.css?v=1">
 <style>
 html, body { margin: 0; min-height: 100%; }
 body { background: #081820; }
@@ -660,6 +661,10 @@ body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body
         </div>
 
         <div class="targets" id="targets"></div>
+        <button type="button" class="quran-entry" id="btn-quran" aria-label="القرآن الكريم" data-i18n-aria="quranTitle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H10a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 0 3 20.5Z"/><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H14a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h4.5a2.5 2.5 0 0 1 2.5 2.5Z"/></svg>
+            <span id="q-entry-label" data-i18n="quranTitle">القرآن الكريم</span><small id="q-entry-sub" data-i18n="quranListen">استماع</small>
+        </button>
 
         <button type="button" class="friday-entry" id="btn-friday-reminders" aria-label="فتح تذكيرات الجمعة" data-i18n-aria="fridayEntryAria">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
@@ -815,6 +820,100 @@ body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body
                 <li>To undo, use Undo. To reset, press and hold the reset button.</li>
               </ul>
             </div>
+          </div>
+        </section>
+        <section class="quran-page" id="quran-page" role="dialog" aria-modal="true" aria-labelledby="q-heading" aria-hidden="true">
+          <div class="q-head">
+            <h2 id="q-heading">القرآن الكريم</h2>
+            <button type="button" class="icon-btn" id="q-close" aria-label="إغلاق" data-i18n-aria="close">✕</button>
+          </div>
+          <div class="q-body" id="q-body">
+
+            <div class="q-view active" id="q-view-player">
+              <div class="q-now">
+                <div class="q-surah" id="q-surah-name"></div>
+                <div class="q-reciter" id="q-reciter-name"></div>
+              </div>
+              <div class="q-ayah" id="q-ayah-text" dir="rtl" lang="ar"></div>
+              <div class="q-progress">
+                <div class="q-bar"><span id="q-bar-fill"></span></div>
+                <div class="q-times"><span id="q-cur">0:00</span><span id="q-dur">0:00</span></div>
+              </div>
+              <div class="q-rep" id="q-rep-info"></div>
+              <div class="q-controls">
+                <button type="button" class="icon-btn" id="q-prev" aria-label="السابق">‹</button>
+                <button type="button" class="q-play" id="q-play" aria-label="تشغيل">▶</button>
+                <button type="button" class="icon-btn" id="q-next" aria-label="التالي">›</button>
+              </div>
+              <div class="q-status" id="q-status" role="status" aria-live="polite"></div>
+              <div class="q-build" id="q-build" aria-label="build">—</div>
+              <div class="q-actions" id="q-actions-primary">
+                <button type="button" class="dhikr-switch" id="q-open-surahs">السور</button>
+                <button type="button" class="dhikr-switch" id="q-open-range">الآيات</button>
+                <button type="button" class="dhikr-switch" id="q-open-reciter">القارئ</button>
+                <button type="button" class="dhikr-switch" id="q-open-repeat">التكرار</button>
+                <button type="button" class="dhikr-switch" id="q-open-sleep">قبل النوم</button>
+              </div>
+              <div class="q-more" id="q-more">
+                <button type="button" class="dhikr-switch" id="q-open-sessions">جلسات الاستماع</button>
+                <button type="button" class="dhikr-switch" id="q-stop-now">توقف عند نهاية الآية الحالية</button>
+              </div>
+              <div class="q-credit" id="q-credit">النص والتلاوات من Quran Foundation</div>
+            </div>
+
+            <div class="q-view" id="q-view-surahs">
+              <div class="q-sub-head"><h3 id="q-h-surahs">اختر السورة</h3><button type="button" class="icon-btn" id="q-back-surahs" aria-label="رجوع">›</button></div>
+              <input class="q-search" id="q-search" type="search" placeholder="ابحث باسم السورة" autocomplete="off">
+              <div class="q-list" id="q-surah-list"></div>
+            </div>
+
+            <div class="q-view" id="q-view-reciters">
+              <div class="q-sub-head"><h3 id="q-h-reciters">اختر القارئ</h3><button type="button" class="icon-btn" id="q-back-reciters" aria-label="رجوع">›</button></div>
+              <div class="q-list" id="q-reciters-list"></div>
+            </div>
+
+            <div class="q-view" id="q-view-range">
+              <div class="q-sub-head"><h3 id="q-h-range">نطاق الآيات</h3><button type="button" class="icon-btn" id="q-back-range" aria-label="رجوع">›</button></div>
+              <div class="q-range">
+                <label>من<input type="number" id="q-from" min="1" inputmode="numeric"></label>
+                <label>إلى<input type="number" id="q-to" min="1" inputmode="numeric"></label>
+              </div>
+              <div class="q-hint" id="q-range-count"></div>
+              <div class="q-actions">
+                <button type="button" class="dhikr-switch" id="q-whole">السورة كاملة</button>
+                <button type="button" class="dhikr-switch" id="q-apply-range">تطبيق</button>
+              </div>
+            </div>
+
+            <div class="q-view" id="q-view-repeat">
+              <div class="q-sub-head"><h3 id="q-h-repeat">إعداد التكرار والإيقاف</h3><button type="button" class="icon-btn" id="q-back-repeat" aria-label="رجوع">›</button></div>
+              <div class="q-seg-row">
+                <button type="button" class="q-seg active" id="q-mode-group">تكرار المجموعة</button>
+                <button type="button" class="q-seg" id="q-mode-ayah">تكرار كل آية</button>
+              </div>
+              <div class="q-label" id="q-h-repeat-count">عدد التكرار</div>
+              <div class="q-counts" id="q-counts"></div>
+              <div class="q-label" id="q-h-stop">الإيقاف التلقائي</div>
+              <button type="button" class="set-row" id="q-stop-ayah" aria-pressed="false"><span>بعد انتهاء الآية</span></button>
+              <button type="button" class="set-row" id="q-stop-range" aria-pressed="false"><span>بعد انتهاء المقطع</span></button>
+              <button type="button" class="set-row" id="q-stop-surah" aria-pressed="false"><span>بعد انتهاء السورة</span></button>
+              <button type="button" class="set-row" id="q-stop-repeats" aria-pressed="true"><span>بعد عدد التكرارات</span></button>
+              <div class="set-row"><span id="q-stop-minutes">بعد مدة (دقائق)</span><input type="number" id="q-minutes" min="1" max="600" inputmode="numeric"></div>
+            </div>
+
+            <div class="q-view" id="q-view-sessions">
+              <div class="q-sub-head"><h3 id="q-h-sessions">جلسات الاستماع</h3><button type="button" class="icon-btn" id="q-back-sessions" aria-label="رجوع">›</button></div>
+              <input class="q-search" id="q-session-name" type="text" placeholder="اسم الجلسة" autocomplete="off">
+              <button type="button" class="dhikr-switch q-big" id="q-save-session">احفظ الجلسة</button>
+              <div class="q-list" id="q-sessions-list" style="margin-top:12px"></div>
+            </div>
+
+            <div class="q-view" id="q-view-sleep">
+              <div class="q-sub-head"><h3 id="q-h-sleep">قبل النوم</h3><button type="button" class="icon-btn" id="q-back-sleep" aria-label="رجوع">›</button></div>
+              <div class="q-sleep-note" id="q-sleep-note">اضغط تشغيل، واقفل الشاشة. سيتوقف الصوت بعد اكتمال العدد المحدد.</div>
+              <button type="button" class="dhikr-switch q-big" id="q-sleep-start">ابدأ وضع النوم</button>
+            </div>
+
           </div>
         </section>
 </div>
@@ -1758,9 +1857,11 @@ window.__tgReady.then(function () { (function () {
     </div>
 <script>window.MISBAHA_ASSETS="./";</script>
 <script src="./awrad.js?v=61" defer></script>
-<script src="./home.js?v=61" defer></script>
+<script src="./home.js?v=62" defer></script>
 <script src="./misbaha-data.js?v=1" defer></script>
 <script src="./groups.js?v=65" defer></script>
+<script src="./reciters.js?v=1" defer></script>
+<script src="./quran.js?v=1" defer></script>
 <script>
 // reminders.js reads window.Telegram once at load, so it must wait for __tgReady.
 window.__tgReady.then(function () {
@@ -1796,16 +1897,6 @@ window.__tgReady.then(function () {
     if (h4) sheet.scrollTop = Math.max(0, h4.offsetTop - 10);
   });
 })();
-</script>
-<script>
-// anonymous visit counter: a random id is kept on this device only; no personal data is sent or stored
-(function(){try{var k='misbaha_vid',d=null;try{d=localStorage.getItem(k);}catch(e){}if(!d){if(crypto.randomUUID){d=crypto.randomUUID();}else{var b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;var s=Array.from(b,function(x){return x.toString(16).padStart(2,'0');}).join('');d=s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20);}try{localStorage.setItem(k,d);}catch(e){}}var API=window.MISBAHA_REMINDERS_API||'https://misbaha-reminders.misbaha-daily.workers.dev';fetch(API+'/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({d:d})}).catch(function(){});}catch(e){}})();
-</script>
-<script>
-// keep the existing service worker (network-first, offline fallback)
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
-}
 </script>
 <noscript><div class="noscript-box">مِسْبَحَة - مسبحة إلكترونية لعدّ التسبيح والاستغفار والأذكار. يحتاج الموقع إلى تفعيل JavaScript.<br><br>Misbaha is an online tasbih and dhikr counter in Arabic and English. It needs JavaScript enabled to work.</div></noscript>
 </body>
