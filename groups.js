@@ -361,7 +361,10 @@
     jf.appendChild(btn(T('go'), 'primary', function () {
       var code = (c.value || '').trim().toUpperCase();
       var api = window.MisbahaGroupsAPI;
-      if (!api.byInvite(code)) { notice = T('codeErr'); render(); return; }
+      var Rr = window.MisbahaRemote;
+      var remoteOk = !!(Rr && Rr.available && Rr.available());
+      if (!api.byInvite(code) && !remoteOk) { notice = T('codeErr'); render(); return; }
+      if (!code) { notice = T('codeErr'); render(); return; }
       history.replaceState(null, '', location.pathname + '?join=' + encodeURIComponent(code));
       render();
     }));
