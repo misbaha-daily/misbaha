@@ -1,0 +1,219 @@
+/* مِسْبَحَة — قسم «أورادي وتحدياتي» (المرحلة الأولى)
+   يورث هوية الموقع: نفس المتغيّرات، نفس الخطوط، نفس الوضعين.
+   لا يغيّر شيئاً في المسبحة أو قسم القرآن. */
+
+.awrad-page {
+    position: fixed; inset: 0; z-index: 45;
+    background:
+        radial-gradient(1200px 800px at 50% -10%, var(--glow1) 0%, transparent 60%),
+        radial-gradient(900px 700px at 50% 115%, var(--glow2) 0%, transparent 55%),
+        var(--bg-deep);
+    display: flex; flex-direction: column;
+    padding: calc(10px + var(--safe-top)) 18px calc(12px + var(--safe-bottom));
+    box-sizing: border-box;
+    transform: translateY(103%);
+    visibility: hidden;
+    transition: transform .32s cubic-bezier(.2, .8, .25, 1), visibility 0s linear .32s;
+}
+.misbaha.awrad-open .awrad-page {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform .32s cubic-bezier(.2, .8, .25, 1);
+}
+
+/* tabs */
+.aw-tabs {
+    display: flex; gap: 6px; margin-top: 12px; flex: none;
+    background: var(--card-bg);
+    border: 1px solid rgba(201, 162, 75, .2);
+    border-radius: 14px; padding: 4px;
+}
+.aw-tab {
+    flex: 1; appearance: none; border: 0; cursor: pointer;
+    background: transparent; color: var(--cream-dim);
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    padding: 9px 6px; border-radius: 11px;
+    transition: background .18s ease, color .18s ease;
+}
+.aw-tab[aria-selected="true"] {
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold));
+    color: #1b1405;
+}
+.aw-tab:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+
+/* body */
+.aw-body { overflow-y: auto; margin-top: 12px; padding-bottom: 8px; flex: 1; -webkit-overflow-scrolling: touch; }
+
+/* section heading */
+.aw-h {
+    margin: 16px 0 8px; font-family: 'Amiri', serif; font-size: 19px; color: var(--gold-hi);
+}
+.aw-h:first-child { margin-top: 2px; }
+.aw-sub { font-size: 12.5px; color: var(--cream-dim); margin: -2px 0 10px; line-height: 1.6; }
+
+/* wird card */
+.aw-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(201, 162, 75, .22);
+    border-radius: 14px; padding: 13px 14px 12px; margin-bottom: 9px;
+}
+.aw-card.done { border-color: rgba(201, 162, 75, .5); }
+.aw-top { display: flex; align-items: center; gap: 8px; }
+.aw-title {
+    flex: 1; min-width: 0; font-family: 'Amiri', serif; font-size: 18px; color: var(--cream);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.aw-badge {
+    flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .2px;
+    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid rgba(201, 162, 75, .45); color: var(--gold-hi);
+    background: rgba(201, 162, 75, .1);
+}
+.aw-badge.personal { border-color: rgba(243, 234, 211, .3); color: var(--cream-dim); background: rgba(243, 234, 211, .06); }
+.aw-badge.fixed { border-color: var(--gold-hi); color: #1b1405; background: linear-gradient(135deg, var(--gold-hi), var(--gold)); }
+.aw-src { font-size: 11.5px; color: var(--cream-dim); margin-top: 4px; }
+.aw-note { font-size: 11.5px; color: var(--cream-dim); margin-top: 3px; }
+
+/* progress */
+.aw-bar {
+    position: relative; height: 7px; border-radius: 999px; margin-top: 10px;
+    background: rgba(201, 162, 75, .18); overflow: hidden;
+}
+.aw-bar i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-hi));
+    border-radius: 999px; transition: width .25s ease;
+}
+.aw-meta {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 6px; font-size: 12px; color: var(--cream-dim);
+    font-variant-numeric: tabular-nums;
+}
+.aw-meta .aw-left { color: var(--gold); font-weight: 700; }
+
+/* actions */
+.aw-actions { display: flex; gap: 8px; margin-top: 11px; }
+.aw-btn {
+    appearance: none; cursor: pointer; font-family: inherit;
+    font-size: 13.5px; font-weight: 700; padding: 9px 14px; border-radius: 11px;
+    border: 1px solid rgba(201, 162, 75, .35);
+    background: var(--btn-bg-soft); color: var(--cream);
+    transition: transform .12s ease, background .18s ease;
+}
+.aw-btn:active { transform: scale(.97); }
+.aw-btn.primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold));
+    color: #1b1405;
+}
+.aw-btn.ghost { background: transparent; }
+.aw-btn.danger { border-color: rgba(214, 106, 96, .45); color: #e2a39c; }
+.aw-btn[disabled] { opacity: .45; cursor: default; }
+.aw-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+
+/* template / my-wird rows */
+.aw-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--btn-bg-soft);
+    border: 1px solid rgba(201, 162, 75, .16);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 7px;
+}
+.aw-row-main { flex: 1; min-width: 0; }
+.aw-row-title { font-family: 'Amiri', serif; font-size: 16.5px; color: var(--cream); }
+.aw-row-meta { font-size: 11.5px; color: var(--cream-dim); margin-top: 2px; }
+.aw-row .aw-btn { padding: 7px 11px; font-size: 12.5px; }
+.aw-count {
+    width: 74px; flex: none; box-sizing: border-box;
+    background: rgba(8, 24, 32, .5); color: var(--cream);
+    border: 1px solid rgba(201, 162, 75, .3); border-radius: 10px;
+    font-family: inherit; font-size: 13px; font-weight: 700; text-align: center;
+    padding: 7px 6px; font-variant-numeric: tabular-nums;
+}
+.misbaha.light .aw-count { background: rgba(255, 255, 255, .55); color: #2b3a41; }
+
+/* personal form */
+.aw-form {
+    background: var(--card-bg);
+    border: 1px solid rgba(201, 162, 75, .22);
+    border-radius: 14px; padding: 13px 14px; margin-bottom: 10px;
+}
+.aw-field { margin-bottom: 10px; }
+.aw-field:last-child { margin-bottom: 0; }
+.aw-label { display: block; font-size: 12px; color: var(--cream-dim); margin-bottom: 5px; }
+.aw-select, .aw-input {
+    width: 100%; box-sizing: border-box;
+    background: rgba(8, 24, 32, .5); color: var(--cream);
+    border: 1px solid rgba(201, 162, 75, .3); border-radius: 10px;
+    font-family: inherit; font-size: 14px; padding: 9px 10px;
+}
+.misbaha.light .aw-select, .misbaha.light .aw-input { background: rgba(255, 255, 255, .55); color: #2b3a41; }
+.aw-select option { background: #0b2129; color: #f3ead3; }
+.misbaha.light .aw-select option { background: #fff; color: #2b3a41; }
+.aw-days { display: flex; gap: 5px; flex-wrap: wrap; }
+.aw-day {
+    appearance: none; cursor: pointer; font-family: inherit;
+    min-width: 40px; padding: 8px 6px; border-radius: 10px;
+    border: 1px solid rgba(201, 162, 75, .3);
+    background: transparent; color: var(--cream-dim);
+    font-size: 12.5px; font-weight: 700;
+}
+.aw-day[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold));
+    color: #1b1405; border-color: transparent;
+}
+.aw-msg { font-size: 12.5px; color: var(--gold-hi); margin-top: 8px; min-height: 16px; }
+
+/* سجل الأوراد: ثلاث بطاقات في صف واحد */
+.aw-log-cards { grid-template-columns: repeat(3, 1fr); }
+.aw-log-cards .scard { padding: 14px 4px 12px; }
+.aw-log-cards .scard b { font-size: 22px; }
+.aw-log-cards .scard span { font-size: 11.5px; }
+@media (max-width: 340px) { .aw-log-cards .scard b { font-size: 19px; } }
+
+/* empty state */
+.aw-empty {
+    text-align: center; padding: 26px 14px;
+    border: 1px dashed rgba(201, 162, 75, .3); border-radius: 14px;
+}
+.aw-empty p { margin: 0 0 12px; font-size: 13.5px; color: var(--cream-dim); line-height: 1.7; }
+
+/* strip on the counter pad: live wird progress while counting */
+.wird-strip {
+    display: none; align-items: center; gap: 9px;
+    margin-top: 10px; padding: 8px 12px;
+    background: rgba(201, 162, 75, .1);
+    border: 1px solid rgba(201, 162, 75, .3);
+    border-radius: 12px; cursor: pointer;
+    font-family: inherit; text-align: start; width: 100%; box-sizing: border-box;
+    color: var(--cream);
+}
+.wird-strip.show { display: flex; }
+.wird-strip .ws-name {
+    flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; color: var(--gold-hi);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.wird-strip .ws-n { font-size: 12px; color: var(--cream-dim); font-variant-numeric: tabular-nums; }
+.wird-strip .ws-bar {
+    flex: none; width: 54px; height: 5px; border-radius: 999px;
+    background: rgba(201, 162, 75, .25); overflow: hidden;
+}
+.wird-strip .ws-bar i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-hi));
+    transition: width .2s ease;
+}
+.misbaha.light .wird-strip { background: rgba(169, 131, 44, .12); }
+
+/* small screens */
+@media (max-width: 380px) {
+    .awrad-page { padding-inline: 13px; }
+    .aw-title { font-size: 16.5px; }
+    .aw-btn { padding: 8px 11px; font-size: 13px; }
+    .aw-count { width: 64px; }
+    .aw-tab { font-size: 13px; }
+}
+@media (max-height: 640px) {
+    .awrad-page { padding-top: calc(6px + var(--safe-top)); }
+    .aw-tabs { margin-top: 8px; }
+    .aw-body { margin-top: 8px; }
+}

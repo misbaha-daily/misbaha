@@ -9,6 +9,7 @@
 <title>مِسْبَحَة | عداد التسبيح والأذكار أونلاين - Misbaha, Online Tasbih &amp; Dhikr Counter</title>
 <meta name="description" content="مسبحة إلكترونية: اختر الذِّكر، حدِّد هدفك، والمس الدائرة للعدّ. An electronic tasbih: pick a dhikr, set a goal, and tap the circle to count.">
 <meta name="theme-color" content="#081820">
+<meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://misbaha-daily.github.io/misbaha/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Misbaha | مِسْبَحَة">
@@ -144,10 +145,17 @@ header { display: flex; align-items: center; justify-content: space-between; gap
     box-shadow: 0 3px 14px rgba(201, 162, 75, .35);
 }
 .icon-btn.on { color: var(--gold-hi); border-color: var(--gold); }
+.gear-btn { position: relative; }
+.gear-btn .gear-dot { display: none; position: absolute; top: 7px; inset-inline-end: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-hi); box-shadow: 0 0 6px rgba(240,215,140,.8); }
+.gear-btn.sound-on .gear-dot { display: block; }
 .icon-btn svg { width: 20px; height: 20px; }
 
 /* dhikr card */
-.dhikr-zone { margin-top: 22px; text-align: center; min-height: 72px; display: flex; flex-direction: column; justify-content: center; }
+.app { max-width: 720px; margin-inline: auto; }
+.dhikr-zone { margin-top: 22px; text-align: center; min-height: 72px; display: flex; flex-direction: column; justify-content: center; flex: 0 0 auto; }
+/* the dhikr block must never be squeezed: a long dhikr or a long translation used to
+   overflow and print the source line on top of the Change dhikr button and the chips */
+.dhikr-zone > * { flex: 0 0 auto; }
 .dhikr-text {
     font-family: 'Amiri', serif;
     font-size: 28px; line-height: 1.5;
@@ -230,8 +238,11 @@ header { display: flex; align-items: center; justify-content: space-between; gap
     100% { box-shadow: 0 18px 45px rgba(0, 0, 0, .5), 0 0 0 rgba(240, 215, 140, 0); }
 }
 .blessing {
-    position: absolute; top: -34px; left: 50%;
+    /* keep the round-complete banner inside the counter's own space: at -34px it
+       printed over the Friday card on desktop */
+    position: absolute; top: 6px; left: 50%;
     transform: translateX(-50%) translateY(6px);
+    z-index: 2;
     font-family: 'Amiri', serif; font-size: 21px; color: var(--gold-hi);
     opacity: 0; pointer-events: none; white-space: nowrap;
     transition: opacity .35s, transform .35s;
@@ -312,7 +323,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .reminder-row span,.reminder-row small {display:block;font-size:14px;line-height:1.6}
 .reminder-row span {font-family:Amiri,serif}
 button:disabled {opacity:.5;cursor:wait}
-@media(max-width:350px){header .brand h1{font-size:21px}header .brand{gap:5px}header .brand .dot{width:27px;height:27px}header .icon-btn{width:35px;height:35px}header>div:last-child{gap:5px!important}}
+@media(max-width:350px){header .brand h1{font-size:21px}header .brand{gap:5px}header .brand .dot{width:27px;height:27px}header .icon-btn{width:35px;height:35px}header>div:last-child{gap:8px!important}}
 
 .sound-backdrop {position:fixed;inset:0;background:var(--backdrop);backdrop-filter:blur(3px);z-index:28;display:none}
 .sound-sheet {position:fixed;bottom:0;left:0;right:0;z-index:29;background:linear-gradient(180deg,var(--sheet-1),var(--sheet-2));border-radius:22px 22px 0 0;border-top:1px solid #c9a24b66;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));display:none;color:var(--cream)}
@@ -417,6 +428,8 @@ button:disabled {opacity:.5;cursor:wait}
 .sessions-empty { font-size: 13.5px; color: var(--cream-dim); text-align: center; padding: 18px 0 6px; }
 /* light theme: cream and gold, same identity */
 body.theme-light { background: #f4ecd7; }
+    /* light theme: the gold round line was too pale on cream (3.0:1); this is 4.9:1 */
+    body.theme-light .pad .rounds { color: #7d6220; }
 .misbaha.light {
     --bg-deep: #f4ecd7;
     --bg: #faf4e4;
@@ -470,6 +483,11 @@ body.theme-light { background: #f4ecd7; }
 .dhikr-src { font-size: 11.5px; color: var(--gold); opacity: .85; }
 /* dhikr sheet items with meta */
 .dhikr-item { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.dhikr-custom-row { display: flex; align-items: center; gap: 8px; }
+.dhikr-custom-row .dhikr-item { flex: 1 1 auto; min-width: 0; }
+.d-tools { display: flex; gap: 6px; flex: 0 0 auto; }
+.d-tool { font: inherit; font-size: 12.5px; color: var(--cream-dim); background: transparent; border: 1px solid rgba(201,162,75,.35); border-radius: 10px; padding: 7px 10px; cursor: pointer; min-height: 36px; }
+.d-tool.d-del { color: #e5a08a; border-color: rgba(229,160,138,.45); font-size: 16px; line-height: 1; padding: 6px 11px; }
 .dhikr-item .d-meta { font-family: 'Tajawal', sans-serif; font-size: 12px; color: var(--cream-dim); line-height: 1.4; }
 .dhikr-item .d-src { font-family: 'Tajawal', sans-serif; font-size: 11px; color: var(--gold); opacity: .9; }
 .cat-head { font-family: 'Tajawal', sans-serif; font-size: 12.5px; font-weight: 700; color: var(--gold); margin: 10px 2px 0; text-align: start; }
@@ -483,7 +501,8 @@ body.theme-light { background: #f4ecd7; }
     font: inherit; font-size: 15px; cursor: pointer; min-height: 52px;
     box-sizing: border-box; margin-top: 10px;
 }
-.set-row .set-state { color: var(--cream-dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.set-row .set-state { color: var(--cream-dim); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: end; }
+.set-row > span:first-child { flex: 1 1 auto; min-width: 0; text-align: start; }
 .set-row.on { border-color: var(--gold-hi); color: var(--gold-hi); }
 .set-label { font-size: 12.5px; font-weight: 700; color: var(--gold); margin: 16px 2px 0; }
 .custom-goal-row { display: flex; gap: 8px; margin-top: 10px; }
@@ -535,24 +554,84 @@ body.theme-light { background: #f4ecd7; }
 .info-body a { color: var(--gold-hi); }
 .info-body .faq-q { font-weight: 700; color: var(--cream); margin-top: 12px; }
 .info-lang[hidden] { display: none; }
+.reset-confirm { position: fixed; left: 50%; transform: translateX(-50%) translateY(140%); bottom: calc(148px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 14px; background: #0e2029; border: 1px solid rgba(201,162,75,.5); box-shadow: 0 10px 30px rgba(0,0,0,.45); color: #f3ead3; font-size: 14px; transition: transform .18s ease, opacity .18s ease; opacity: 0; pointer-events: none; }
+.reset-confirm.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+.reset-confirm button { font: inherit; font-size: 13px; padding: 9px 14px; min-height: 38px; border-radius: 11px; cursor: pointer; border: 1px solid rgba(201,162,75,.4); background: transparent; color: inherit; }
+/* light theme: the toast used the dark surface with a colour that flips dark in
+   light mode, so the text was dark on dark */
+body.theme-light .reset-confirm { background: #fffaf0; border-color: rgba(124,98,31,.55); color: #2b3a41; box-shadow: 0 10px 26px rgba(124,98,31,.25); }
+body.theme-light .reset-confirm button { border-color: rgba(124,98,31,.45); color: #2b3a41; }
+/* never float over an open sheet */
+body:has(.sheet-open) .reset-confirm, body:has(.stats-open) .reset-confirm, body:has(.sound-open) .reset-confirm, body:has(.info-open) .reset-confirm, body:has(.reminder-open) .reset-confirm { display: none; }
+.reset-confirm .rc-yes { background: linear-gradient(135deg, var(--gold-hi), var(--gold)); color: #201a0b; border-color: var(--gold); font-weight: 700; }
+.reminder-note { font-size: 12.5px; line-height: 1.8; color: var(--cream-dim); border-inline-start: 2px solid rgba(201,162,75,.45); padding-inline-start: 9px; margin: 10px 0 4px; }
+/* short screens (iPhone SE and smaller): keep the dhikr block from crowding the counter */
+@media (max-height: 720px) {
+    .app { padding-top: calc(6px + var(--safe-top)); padding-bottom: calc(6px + var(--safe-bottom)); }
+    .dhikr-zone { margin-top: 14px; min-height: 0; }
+    .dhikr-text { font-size: 22px; line-height: 1.4; }
+    .dhikr-sub { margin-top: 2px; }
+    .dhikr-actions .dhikr-switch { padding: 7px 12px; min-height: 34px; font-size: 12px; }
+    .counter-wrap { margin: 8px 0 6px; }
+    .targets { margin-top: 6px; }
+}
+.custom-add { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; }
+.custom-add input { flex: 1; min-width: 0; background: var(--bg); color: var(--cream); border: 1px solid rgba(201,162,75,.45); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px; min-height: 44px; box-sizing: border-box; }
+.custom-add input[type=number] { flex: 0 0 84px; }
+.custom-add button { flex: 0 0 auto; background: linear-gradient(135deg, var(--gold-hi), var(--gold)); color: #201a0b; border: 0; border-radius: 12px; padding: 0 16px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.lr-section { border-top: 1px dashed rgba(201,162,75,.35); margin-top: 14px; padding-top: 12px; }
+.lr-section h3 { font-family: Amiri, serif; font-size: 19px; color: var(--gold-hi); margin: 0 0 6px; }
+.lr-section h4 { font-size: 14px; color: var(--gold-hi); margin: 14px 0 6px; }
+.lr-note { font-size: 12.5px; line-height: 1.8; color: var(--cream-dim); margin: 0 0 8px; }
+.lr-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.lr-name { flex: 1; font-size: 14px; color: var(--cream); }
+.lr-time { flex: 0 0 112px; background: var(--bg); color: var(--cream); border: 1px solid rgba(201,162,75,.45); border-radius: 12px; padding: 9px 8px; font: inherit; font-size: 15px; min-height: 42px; box-sizing: border-box; }
+.lr-toggle { flex: 0 0 auto; min-height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(201,162,75,.45); background: transparent; color: var(--cream-dim); font: inherit; font-size: 13px; cursor: pointer; }
+.lr-toggle.on { background: linear-gradient(135deg, var(--gold-hi), var(--gold)); color: #201a0b; border-color: var(--gold); font-weight: 700; }
+.lr-perm { width: 100%; margin-top: 10px; min-height: 42px; border-radius: 12px; border: 1px solid rgba(201,162,75,.45); background: rgba(201,162,75,.1); color: var(--cream); font: inherit; font-size: 14px; cursor: pointer; }
+.lr-toast { position: fixed; left: 50%; transform: translateX(-50%) translateY(20px); bottom: calc(90px + env(safe-area-inset-bottom,0px)); z-index: 70; max-width: 88vw; padding: 12px 16px; border-radius: 14px; background: #f6ecd2; border: 1px solid rgba(201,162,75,.9); color: #0b1c25; font-size: 14.5px; font-weight: 700; line-height: 1.7; text-align: center; box-shadow: 0 12px 34px rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+.lr-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* Friday reminders shortcut on the home screen */
+.friday-entry {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; margin: 10px auto 0; box-sizing: border-box;
+    font-family: 'Tajawal', sans-serif; text-align: start;
+    color: var(--cream);
+    background: var(--card-bg);
+    border: 1px solid rgba(201, 162, 75, .5);
+    border-radius: 14px;
+    padding: 9px 14px; min-height: 56px; cursor: pointer;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, .28);
+    transition: transform .12s ease, background .15s ease;
+}
+.friday-entry:active { transform: scale(.98); background: rgba(201, 162, 75, .16); }
+.friday-entry svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--gold-hi); }
+.friday-entry-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.friday-entry-title { font-size: 15px; font-weight: 700; color: var(--gold-hi); line-height: 1.35; }
+.misbaha.light .friday-entry-sub { color: rgba(43, 58, 65, .8); }
+.friday-entry-sub { font-size: 12.5px; font-weight: 500; color: var(--cream-dim); line-height: 1.45; }
+.misbaha.light .friday-entry-title, .misbaha.light .friday-entry svg { color: #7c621f; }
 /* noscript */
 .noscript-box { position: fixed; inset: 0; background: #081820; color: #f3ead3; padding: 40px 24px; font-family: system-ui, sans-serif; line-height: 1.8; z-index: 99; overflow: auto; }
 /* small screens: keep header comfortable with 5 buttons */
 @media (max-width: 420px) {
     header .icon-btn { width: 37px; height: 37px; border-radius: 12px; }
-    header > div:last-child { gap: 6px !important; }
+    header > div:last-child { gap: 10px !important; }
     .brand h1 { font-size: 21px; }
     .brand .dot { width: 29px; height: 29px; }
 }
 
 </style>
+<link rel="stylesheet" href="./awrad.css?v=60">
+<link rel="stylesheet" href="./home.css?v=60">
+<link rel="stylesheet" href="./groups.css?v=60">
 </head>
 <body>
 <div dir="rtl" lang="ar" class="misbaha" id="root">
     <div class="app">
         <header>
             <div class="brand"><div class="dot"></div><h1>مِسْبَحَة</h1></div>
-            <div style="display:flex;gap:8px">
+            <div style="display:flex;gap:12px">
                 <button class="icon-btn gold" id="btn-stats" aria-label="سجلّي" data-i18n-aria="myLog">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18" /><path d="M7 17v-5" /><path d="M12 17V7" /><path d="M17 17v-8" /></svg>
                 </button>
@@ -560,8 +639,9 @@ body.theme-light { background: #f4ecd7; }
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M12 3v13" /><path d="m7 8 5-5 5 5" /></svg>
                 </button>
                 <button class="icon-btn lang-btn" id="btn-lang" aria-label="English">EN</button>
-                <button class="icon-btn" id="btn-settings" aria-label="الإعدادات" data-i18n-aria="settings">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8" /><circle cx="16" cy="8" r="2.2" /><circle cx="9" cy="16" r="2.2" /></svg>
+                <button class="icon-btn gear-btn" id="btn-settings" aria-label="الإعدادات" data-i18n-aria="settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10 3.05V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" /></svg>
+                    <span class="gear-dot" id="gear-dot" aria-hidden="true"></span>
                 </button>
                 <button class="icon-btn" id="btn-info" aria-label="عن التطبيق" data-i18n-aria="about">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="7.8" r="0.6" fill="currentColor" /></svg>
@@ -580,6 +660,14 @@ body.theme-light { background: #f4ecd7; }
         </div>
 
         <div class="targets" id="targets"></div>
+
+        <button type="button" class="friday-entry" id="btn-friday-reminders" aria-label="فتح تذكيرات الجمعة" data-i18n-aria="fridayEntryAria">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            <span class="friday-entry-text">
+                <span class="friday-entry-title" data-i18n="fridayEntryTitle">تذكيرات الجمعة</span>
+                <small class="friday-entry-sub" data-i18n="fridayEntrySub">سورة الكهف · الصلاة على النبي ﷺ</small>
+            </span>
+        </button>
 
         <div class="counter-wrap">
             <div class="counter" id="counter" role="button" aria-label="عدّ" tabindex="0">
@@ -621,15 +709,16 @@ body.theme-light { background: #f4ecd7; }
     </div>
 
     <div class="sheet-backdrop" id="sheet-backdrop"></div>
-    <div class="sheet" role="dialog" aria-label="اختر الذكر">
+    <div class="sheet" role="dialog" aria-label="اختر الذكر" data-i18n-aria="chooseDhikr">
         <h2 data-i18n="chooseDhikr">اختر الذِّكر</h2>
         <div class="dhikr-list" role="listbox" id="dhikr-list"></div>
     </div>
     <div class="reminder-backdrop" id="reminder-backdrop"></div>
     <section class="reminder-sheet" id="reminder-sheet" role="dialog" aria-modal="true" aria-labelledby="reminder-heading" aria-hidden="true">
-      <div class="reminder-title"><h2 id="reminder-heading">تذكيرٌ بالذِّكر</h2><button type="button" class="icon-btn" id="reminder-close" aria-label="إغلاق">✕</button></div>
+      <div class="reminder-title"><h2 id="reminder-heading">تذكيرٌ بالذِّكر</h2><button type="button" class="icon-btn" id="reminder-close" aria-label="إغلاق" data-i18n-aria="close">✕</button></div>
       
       <p>اختر وقتك وذكرك</p>
+      <p class="reminder-note" id="reminder-note">التذكير يعمل والموقع مفتوح أو مثبَّت على الشاشة الرئيسية. إذا أغلقت الموقع أو التطبيق فلن يصلك تنبيه.</p>
       <p id="reminder-status" role="status" aria-live="polite"></p>
       <div id="reminder-list"></div>
       <form id="reminder-form">
@@ -641,13 +730,13 @@ body.theme-light { background: #f4ecd7; }
     </section>
     <div class="sound-backdrop" id="sound-backdrop"></div>
     <section class="sound-sheet" id="sound-sheet" role="dialog" aria-modal="true" aria-labelledby="sound-heading" aria-hidden="true">
-      <div class="reminder-title"><h2 id="sound-heading" data-i18n="settings">الإعدادات</h2><button type="button" class="icon-btn" id="sound-close" aria-label="إغلاق" data-i18n-aria="close">✕</button></div>
+      <div class="reminder-title"><h2 id="sound-heading" data-i18n="settings">الإعدادات</h2><button type="button" class="icon-btn" id="sound-close" aria-label="إغلاق" data-i18n-aria="close" data-i18n-aria="close">✕</button></div>
       <button type="button" class="set-row" id="btn-vib" aria-pressed="true">
         <span style="display:flex;align-items:center;gap:9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><rect x="9" y="2" width="6" height="20" rx="2" /><path d="M4 8v8" /><path d="M20 8v8" /></svg><span data-i18n="vibration">الاهتزاز</span></span>
         <span class="set-state" id="vib-state" data-i18n="on">مفعّل</span>
       </button>
       <button type="button" class="set-row" id="btn-theme" aria-pressed="false">
-        <span style="display:flex;align-items:center;gap:9px"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><circle cx="12" cy="12" r="4.2" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg><span data-i18n="theme">المظهر</span></span>
+        <span style="display:flex;align-items:center;gap:9px"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><circle cx="12" cy="12" r="4.2" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg><span data-i18n="theme">الوضع</span></span>
         <span class="set-state" id="theme-state" data-i18n="dark">ليلي</span>
       </button>
       <div class="set-label" data-i18n="customGoal">هدف مخصص</div>
@@ -665,7 +754,7 @@ body.theme-light { background: #f4ecd7; }
     </section>
 
     <section class="stats-page" id="stats-page" role="dialog" aria-modal="true" aria-labelledby="stats-heading" aria-hidden="true">
-      <div class="stats-head"><h2 id="stats-heading" data-i18n="myLog">سجلّي</h2><button type="button" class="icon-btn" id="stats-close" aria-label="إغلاق">✕</button></div>
+      <div class="stats-head"><h2 id="stats-heading" data-i18n="myLog">سجلّي</h2><button type="button" class="icon-btn" id="stats-close" aria-label="إغلاق" data-i18n-aria="close">✕</button></div>
       <div class="stats-body">
         <div class="stats-cards">
           <div class="scard"><b id="s-today">0</b><span data-i18n="today">اليوم</span></div>
@@ -680,7 +769,7 @@ body.theme-light { background: #f4ecd7; }
 
     <div class="share-backdrop" id="share-backdrop"></div>
         <section class="share-sheet" id="share-sheet" role="dialog" aria-modal="true" aria-labelledby="share-heading" aria-hidden="true">
-          <div class="reminder-title"><h2 id="share-heading" data-i18n="share">مشاركة</h2><button type="button" class="icon-btn" id="share-close" aria-label="إغلاق" data-i18n-aria="close">✕</button></div>
+          <div class="reminder-title"><h2 id="share-heading" data-i18n="share">مشاركة</h2><button type="button" class="icon-btn" id="share-close" aria-label="إغلاق" data-i18n-aria="close" data-i18n-aria="close">✕</button></div>
           <div class="share-options">
             <button type="button" class="share-option" id="share-native" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M12 3v13" /><path d="m7 8 5-5 5 5" /></svg>
@@ -710,7 +799,7 @@ body.theme-light { background: #f4ecd7; }
               <h3>طريقة الاستخدام</h3>
               <ul>
                 <li>اختر الذِّكر من زر «تغيير الذِّكر».</li>
-                <li>حدِّد هدفك: 33 أو 100 أو 1000 أو بلا عدد.</li>
+                <li>حدِّد هدفك: 33 أو 100 أو 500 أو 1000 أو بلا عدد.</li>
                 <li>المس الدائرة للعدّ.</li>
                 <li>للتراجع استخدم زر التراجع، وللتصفير اضغط عليه مطوّلًا.</li>
               </ul>
@@ -721,7 +810,7 @@ body.theme-light { background: #f4ecd7; }
               <h3>How to use it</h3>
               <ul>
                 <li>Pick a dhikr with the “Change dhikr” button.</li>
-                <li>Set a goal: 33, 100, 1000 or no limit.</li>
+                <li>Set a goal: 33, 100, 500, 1000 or no limit.</li>
                 <li>Tap the circle to count.</li>
                 <li>To undo, use Undo. To reset, press and hold the reset button.</li>
               </ul>
@@ -906,6 +995,18 @@ window.__tgReady.then(function () { (function () {
     document.addEventListener('visibilitychange', function () {
         if (silentKeep) { try { if (document.hidden) silentKeep.pause(); else if (state && state.snd) silentKeep.play().catch(function () {}); } catch (e) {} }
     });
+    // The Quran player silences these while it is playing: two live audio
+    // sessions make the iPhone lock-screen buttons act on the wrong one.
+    window.__misbahaCounterAudio = {
+        suspend: function () {
+            try { if (silentKeep) silentKeep.pause(); } catch (e) {}
+            try { if (actx && actx.state === 'running') actx.suspend(); } catch (e) {}
+        },
+        resume: function () {
+            try { if (actx && actx.state === 'suspended') actx.resume(); } catch (e) {}
+            try { if (silentKeep && !document.hidden && state && state.snd) silentKeep.play().catch(function () {}); } catch (e) {}
+        }
+    };
     function webClick() {
         if (!actx || actx.state !== 'running' || !buffers[curKey]) return false;
         try {
@@ -952,34 +1053,36 @@ window.__tgReady.then(function () { (function () {
     // ---- i18n: Arabic / English, saved on this device only ----
     var STR = {
         ar: {
-            myLog: 'سجلّي', share: 'مشاركة', settings: 'الإعدادات', about: 'عن مِسْبَحَة', close: 'إغلاق',
+            myLog: 'سجلّي', share: 'مشاركة', sound: 'الصوت', settings: 'الإعدادات', about: 'عن مِسْبَحَة', close: 'إغلاق',
             changeDhikr: 'تغيير الذِّكر', chooseDhikr: 'اختر الذِّكر', tapToCount: 'المس للعدّ',
+            fridayEntryTitle: 'تذكيرات الجمعة', fridayEntrySub: 'سورة الكهف · الصلاة على النبي ﷺ', fridayEntryAria: 'فتح تذكيرات الجمعة',
             roundGoal: 'الجولة ', goalSep: ' · الهدف ', noCount: 'بلا عدد', noCountRound: 'ذِكرٌ بلا عدد',
-            remaining: 'المتبقي ', undo: 'تراجع', resetHold: 'تصفير (اضغط مطوّلًا)',
-            blessing: 'تَقَبَّلَ اللَّهُ ✦', linkCopied: 'نُسِخَ الرابط',
+            remaining: 'المتبقي ', undo: 'تراجع', resetHold: 'تصفير (اضغط مطوّلًا)', resetQ: 'تصفير العداد؟', resetYes: 'تصفير', cancel: 'إلغاء', targetQ: 'تغيير الهدف؟ تبدأ الجولة من جديد.', edit: 'تعديل', delDhikr: 'حذف هذا الذكر؟',
+            blessing: 'تَقَبَّلَ اللَّهُ ✦', goalDone: 'أتممت الهدف', linkCopied: 'نُسِخَ الرابط',
             today: 'اليوم', total: 'المجموع', streak: 'أيام متتالية', thisMonth: 'هذا الشهر', sessions: 'الجلسات',
             noSessions: 'لا جلسات بعد', now: 'الآن', yesterday: 'أمس',
-            vibration: 'الاهتزاز', theme: 'المظهر', dark: 'ليلي', light: 'نهاري', on: 'مفعّل', off: 'متوقف',
+            vibration: 'الاهتزاز', theme: 'الوضع', dark: 'الليلي', light: 'النهاري', on: 'مفعّل', off: 'متوقف',
             sound: 'الصوت', sndSoft: 'ناعم', sndDrop: 'قطرة', sndBell: 'رنين', sndOff: 'صامت',
-            customGoal: 'هدف مخصص', customGoalPh: 'مثال: 500', set: 'تعيين',
+            customGoal: 'هدف مخصص', customGoalPh: 'مثال: 500', set: 'تعيين', customPh: 'اكتب الذكر', customAria: 'نص الذكر', customCountPh: 'العدد', customCountAria: 'عدد الذكر', add: 'إضافة',
             shareSystem: 'مشاركة', copyLink: 'نسخ الرابط',
             shareText: 'مِسْبَحَة - مسبحة إلكترونية: اختر الذِّكر، حدِّد هدفك، والمس الدائرة للعدّ:',
-            count: 'عدّ'
+            count: 'عدّ', quranTitle: 'القرآن الكريم', quranListen: 'استماع'
         },
         en: {
             myLog: 'My log', share: 'Share', settings: 'Settings', about: 'About Misbaha', close: 'Close',
             changeDhikr: 'Change dhikr', chooseDhikr: 'Choose a dhikr', tapToCount: 'Tap to count',
+            fridayEntryTitle: 'Friday reminders', fridayEntrySub: 'Surah Al-Kahf · Salawat on the Prophet', fridayEntryAria: 'Open Friday reminders',
             roundGoal: 'Round ', goalSep: ' · Goal ', noCount: 'No limit', noCountRound: 'Counting freely',
-            remaining: 'Left: ', undo: 'Undo', resetHold: 'Reset (hold)',
-            blessing: 'Taqabbal Allah ✦', linkCopied: 'Link copied',
+            remaining: 'Left: ', undo: 'Undo', resetHold: 'Reset (hold)', resetQ: 'Reset the counter?', resetYes: 'Reset', cancel: 'Cancel', targetQ: 'Change the goal? This round starts over.', edit: 'Edit', delDhikr: 'Delete this dhikr?',
+            blessing: 'Taqabbal Allah ✦', goalDone: 'Goal complete', linkCopied: 'Link copied',
             today: 'Today', total: 'Total', streak: 'Day streak', thisMonth: 'This month', sessions: 'Sessions',
             noSessions: 'No sessions yet', now: 'Now', yesterday: 'Yesterday',
             vibration: 'Vibration', theme: 'Theme', dark: 'Dark', light: 'Light', on: 'On', off: 'Off',
             sound: 'Sound', sndSoft: 'Soft', sndDrop: 'Drop', sndBell: 'Bell', sndOff: 'Muted',
-            customGoal: 'Custom goal', customGoalPh: 'e.g. 500', set: 'Set',
+            customGoal: 'Custom goal', customGoalPh: 'e.g. 500', set: 'Set', customPh: 'Type the dhikr', customAria: 'Dhikr text', customCountPh: 'Count', customCountAria: 'Dhikr count', add: 'Add',
             shareSystem: 'Share', copyLink: 'Copy link',
             shareText: 'Misbaha - an electronic tasbih: pick a dhikr, set a goal, and tap the circle to count:',
-            count: 'Count'
+            count: 'Count', quranTitle: 'Quran', quranListen: 'Listen'
         }
     };
     var LANG_KEY = 'misbaha.lang.v1';
@@ -1005,9 +1108,14 @@ window.__tgReady.then(function () { (function () {
             ? 'مِسْبَحَة | عداد التسبيح والأذكار أونلاين - Misbaha, Online Tasbih & Dhikr Counter'
             : 'Misbaha | Online Tasbih & Dhikr Counter - مسبحة إلكترونية';
         Array.from(document.querySelectorAll('[data-i18n]')).forEach(function (el) { el.textContent = T(el.getAttribute('data-i18n')); });
+        var rq = document.getElementById('reset-confirm-q'); if (rq) rq.textContent = T('resetQ');
+        var ry = document.getElementById('reset-confirm-yes'); if (ry) ry.textContent = T('resetYes');
+        var rn = document.getElementById('reset-confirm-no'); if (rn) rn.textContent = T('cancel');
         Array.from(document.querySelectorAll('[data-i18n-aria]')).forEach(function (el) { el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria'))); });
         Array.from(document.querySelectorAll('[data-i18n-ph]')).forEach(function (el) { el.setAttribute('placeholder', T(el.getAttribute('data-i18n-ph'))); });
         $('btn-lang').textContent = isAr ? 'EN' : 'ع';
+        // tell the Quran section (its own module) that the language changed
+        try { document.dispatchEvent(new CustomEvent('misbaha:lang', { detail: l })); } catch (e) {}
         $('btn-lang').setAttribute('aria-label', isAr ? 'English' : 'العربية');
         $('info-ar').hidden = !isAr;
         $('info-en').hidden = isAr;
@@ -1018,6 +1126,7 @@ window.__tgReady.then(function () { (function () {
             fmtMonth = new Intl.DateTimeFormat(l + '-u-nu-latn', { month: 'long' });
         } catch (e) {}
         if (ready) { render(); if (rootEl.classList.contains('stats-open')) renderStats(); }
+        try { if (window.MisbahaAwrad && window.MisbahaAwrad.onLang) window.MisbahaAwrad.onLang(); } catch (e) {}
     }
     $('btn-lang').addEventListener('click', function () { applyLang(lang === 'ar' ? 'en' : 'ar'); buzz('tap'); });
 
@@ -1055,11 +1164,12 @@ window.__tgReady.then(function () { (function () {
         var dhikr = ADHKAR[state.dhikr] || ADHKAR[0];
         dhikrTextEl.textContent = dhikr.ar;
         dhikrTextEl.style.fontSize = dhikr.ar.length > 45 ? '21px' : '28px';
-        $('dhikr-meaning').textContent = lang === 'en' ? (dhikr.name + ' - ' + dhikr.meaning) : '';
+        $('dhikr-meaning').textContent = lang === 'en' ? (dhikr.meaning ? dhikr.name + ' - ' + dhikr.meaning : dhikr.name) : '';
         $('dhikr-src').textContent = lang === 'en' ? dhikr.src : dhikr.srcAr;
         $('btn-vib').classList.toggle('on', !!state.vib);
         $('btn-vib').setAttribute('aria-pressed', String(!!state.vib));
         $('vib-state').textContent = state.vib ? T('on') : T('off');
+        var gb = $('btn-settings'); if (gb) gb.classList.toggle('sound-on', !!state.snd);
         $('theme-state').textContent = theme === 'light' ? T('light') : T('dark');
         Array.from(document.querySelectorAll('[data-sound]')).forEach(function(b) { b.setAttribute('aria-checked',String(b.getAttribute('data-sound') === soundChoice)); });
         var chips = $('targets').children;
@@ -1071,10 +1181,12 @@ window.__tgReady.then(function () { (function () {
         for (var j = 0; j < items.length; j++) {
             items[j].className = 'dhikr-item' + (j === state.dhikr ? ' sel' : '');
             var dd = ADHKAR[j];
-            items[j].querySelector('.d-meta').textContent = lang === 'en' ? dd.name + ' - ' + dd.meaning : '';
+            items[j].querySelector('.d-meta').textContent = lang === 'en' ? (dd.meaning ? dd.name + ' - ' + dd.meaning : dd.name) : '';
             items[j].querySelector('.d-src').textContent = lang === 'en' ? dd.src : dd.srcAr;
         }
         Array.from(document.querySelectorAll('#dhikr-list .cat-head')).forEach(function (h) { h.textContent = CATS[+h.getAttribute('data-cat')][lang]; });
+        // قسم «أورادي» يقرأ العدّاد فقط، ولا يغيّر سلوكه
+        try { if (window.MisbahaAwrad && window.MisbahaAwrad.tick) window.MisbahaAwrad.tick(); } catch (e) {}
     }
 
     function setState(next) {
@@ -1237,10 +1349,10 @@ window.__tgReady.then(function () { (function () {
             logSession(base.dhikr, base.target);
             setState(Object.assign(base, { count: 0, round: base.round + 1, total: base.total + 1, today: base.today + 1 }));
             buzz('success');
-            blessingEl.textContent = T('blessing');
+            blessingEl.textContent = (T('goalDone') || 'أتممت الهدف') + ' ' + base.target + ' ✦ ' + T('blessing');
             blessingEl.classList.add('show');
             counterEl.classList.add('complete');
-            setTimeout(function () { blessingEl.classList.remove('show'); counterEl.classList.remove('complete'); }, 1400);
+            setTimeout(function () { blessingEl.classList.remove('show'); counterEl.classList.remove('complete'); }, 2200);
         } else {
             setState(Object.assign(base, { count: next, total: base.total + 1, today: base.today + 1 }));
             buzz('tap');
@@ -1291,9 +1403,7 @@ window.__tgReady.then(function () { (function () {
             if (p >= 1) {
                 clearInterval(holdTimer); holdTimer = null;
                 resetFillEl.style.transform = 'scaleX(0)';
-                logSession(state.dhikr, state.count);
-                update({ count: 0, round: 1 });
-                buzz('warn');
+                askReset();
             }
         }, 30);
     }
@@ -1301,11 +1411,79 @@ window.__tgReady.then(function () { (function () {
         if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
         resetFillEl.style.transform = 'scaleX(0)';
     }
+    var resetConfirmTimer = null;
+    var pendingTarget = null;          // a goal change waiting for confirmation
+    function hideResetConfirm() {
+        if (resetConfirmTimer) { clearTimeout(resetConfirmTimer); resetConfirmTimer = null; }
+        var el = document.getElementById('reset-confirm');
+        if (el) el.classList.remove('show');
+        pendingTarget = null;
+        var q = document.getElementById('reset-confirm-q');
+        if (q) q.textContent = T('resetQ');
+    }
+    function askReset() {
+        var el = document.getElementById('reset-confirm');
+        if (!el) return;
+        pendingTarget = null;
+        var q = document.getElementById('reset-confirm-q');
+        if (q) q.textContent = T('resetQ');
+        el.classList.add('show');
+        buzz('warn');
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(hideResetConfirm, 6000);
+    }
+    function askTarget(t) {
+        var el = document.getElementById('reset-confirm');
+        if (!el) return;
+        pendingTarget = t;
+        var q = document.getElementById('reset-confirm-q');
+        if (q) q.textContent = T('targetQ');
+        el.classList.add('show');
+        buzz('warn');
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(hideResetConfirm, 6000);
+    }
+    function applyTarget(t) {
+        if (ready && state.count > 0) logSession(state.dhikr, state.count);
+        update({ target: t, count: 0, round: 1 });
+        buzz('tap');
+    }
+
+    // ---- جسر قسم «أورادي»: قراءة الحالة وضبط الورد فقط. لا يغيّر أي وظيفة قائمة. ----
+    window.MisbahaWird = {
+        state: function () {
+            return ready ? { count: state.count, target: state.target, round: state.round, dhikr: state.dhikr, lang: lang } : null;
+        },
+        dhikr: function () {
+            return ADHKAR.map(function (d) { return { ar: d.ar, name: d.name, src: d.src, srcAr: d.srcAr, custom: !!d.custom, cat: d.cat }; });
+        },
+        set: function (dhikrIndex, target) {
+            if (!ready || dhikrIndex == null) return false;
+            if (state.count > 0) logSession(state.dhikr, state.count);
+            update({ dhikr: dhikrIndex, target: target, count: 0, round: 1 });
+            return true;
+        }
+    };
+    function doReset() {
+        hideResetConfirm();
+        if (state.count > 0 || state.today > 0) logSession(state.dhikr, state.count);
+        update({ count: 0, round: 1 });
+    }
     var resetBtn = $('btn-reset');
     resetBtn.addEventListener('pointerdown', startHold);
     resetBtn.addEventListener('pointerup', endHold);
     resetBtn.addEventListener('pointerleave', endHold);
     resetBtn.addEventListener('pointercancel', endHold);
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#reset-confirm-yes')) {
+            e.preventDefault();
+            if (pendingTarget !== null) { var tg = pendingTarget; pendingTarget = null; hideResetConfirm(); applyTarget(tg); }
+            else doReset();
+        }
+        else if (t.closest('#reset-confirm-no')) { e.preventDefault(); hideResetConfirm(); }
+    });
 
 
     // toggles
@@ -1338,21 +1516,28 @@ window.__tgReady.then(function () { (function () {
         b.type = 'button';
         b.className = 'chip';
         b.textContent = t === 0 ? T('noCount') : String(t);
-        b.addEventListener('click', function () { if (ready && state.count > 0) logSession(state.dhikr, state.count); update({ target: t, count: 0, round: 1 }); buzz('tap'); });
+        b.addEventListener('click', function () {
+            if (t === state.target) return;
+            // a new goal wipes the current round: ask first when there is something to lose
+            if (ready && state.count > 0) { askTarget(t); return; }
+            applyTarget(t);
+        });
         $('targets').appendChild(b);
     });
 
-    // dhikr sheet, grouped by category
-    var lastCat = -1;
-    ADHKAR.forEach(function (d, i) {
-        if (d.cat !== lastCat) {
-            lastCat = d.cat;
-            var h = document.createElement('div');
-            h.className = 'cat-head';
-            h.setAttribute('data-cat', d.cat);
-            h.textContent = CATS[d.cat][lang];
-            $('dhikr-list').appendChild(h);
-        }
+    // ---- أذكار المستخدم (محفوظة على هذا الجهاز فقط) ----
+    var CUSTOM_KEY = 'misbaha.custom.v1';
+    function loadCustom() {
+        try { var a = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.ar; }) : []; } catch (e) { return []; }
+    }
+    function saveCustom(list) { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(list)); } catch (e) {} }
+    var CUSTOM = loadCustom();
+    CATS.push({ ar: 'أذكاري', en: 'My dhikr' });
+    CUSTOM.forEach(function (c) {
+        ADHKAR.push({ ar: c.ar, cat: 5, name: 'My dhikr', meaning: '', src: '', srcAr: '', custom: true, count: c.count || 0 });
+    });
+
+    function makeDhikrButton(d, i) {
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'dhikr-item';
@@ -1366,14 +1551,131 @@ window.__tgReady.then(function () { (function () {
         var srcEl2 = document.createElement('span');
         srcEl2.className = 'd-src';
         b.appendChild(srcEl2);
+        if (d.custom) {
+            var row = document.createElement('div');
+            row.className = 'dhikr-custom-row';
+            row.appendChild(b);
+            var tools = document.createElement('div');
+            tools.className = 'd-tools';
+            var ed = document.createElement('button');
+            ed.type = 'button'; ed.className = 'd-tool'; ed.textContent = T('edit');
+            ed.setAttribute('aria-label', T('edit'));
+            ed.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                var next = prompt(T('edit'), d.ar);
+                if (next == null) return;
+                next = next.trim();
+                if (!next) return;
+                var list = loadCustom();
+                var k = list.findIndex(function (x) { return x.ar === d.ar; });
+                if (k >= 0) { list[k].ar = next; saveCustom(list); }
+                d.ar = next;
+                renderDhikrSheet();
+                buzz('tap');
+            });
+            var del = document.createElement('button');
+            del.type = 'button'; del.className = 'd-tool d-del'; del.textContent = '\u00d7';
+            del.setAttribute('aria-label', T('del'));
+            del.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                if (!confirm(T('delDhikr'))) return;
+                var list = loadCustom().filter(function (x) { return x.ar !== d.ar; });
+                saveCustom(list);
+                var at = ADHKAR.indexOf(d);
+                if (at >= 0) ADHKAR.splice(at, 1);
+                if (state.dhikr === at) update({ dhikr: 0, count: 0, round: 1 });
+                else if (state.dhikr > at) update({ dhikr: state.dhikr - 1 });
+                renderDhikrSheet();
+                buzz('warn');
+            });
+            tools.appendChild(ed); tools.appendChild(del);
+            row.appendChild(tools);
+            b.addEventListener('click', function () {
+                if (ready && state.count > 0) logSession(state.dhikr, state.count);
+                var patch = { dhikr: i, count: 0, round: 1 };
+                if (d.custom && d.count > 0) patch.target = d.count;
+                update(patch);
+                rootEl.classList.remove('sheet-open');
+                buzz('tap');
+            });
+            return row;
+        }
         b.addEventListener('click', function () {
             if (ready && state.count > 0) logSession(state.dhikr, state.count);
-            update({ dhikr: i, count: 0, round: 1 });
+            var patch = { dhikr: i, count: 0, round: 1 };
+            if (d.custom && d.count > 0) patch.target = d.count;
+            update(patch);
             rootEl.classList.remove('sheet-open');
             buzz('tap');
         });
-        $('dhikr-list').appendChild(b);
+        return b;
+    }
+
+    // dhikr sheet, grouped by category
+    function renderDhikrSheet() {
+    $('dhikr-list').replaceChildren();
+    var lastCat = -1;
+    ADHKAR.forEach(function (d, i) {
+        if (d.cat !== lastCat) {
+            lastCat = d.cat;
+            var h = document.createElement('div');
+            h.className = 'cat-head';
+            h.setAttribute('data-cat', d.cat);
+            h.textContent = CATS[d.cat][lang];
+            $('dhikr-list').appendChild(h);
+        }
+        $('dhikr-list').appendChild(makeDhikrButton(d, i));
     });
+    }
+    renderDhikrSheet();
+    // ---- إضافة ذكر مخصّص ----
+    (function () {
+        var wrap = document.createElement('div');
+        wrap.className = 'custom-add';
+        var txt = document.createElement('input');
+        txt.type = 'text';
+        txt.id = 'custom-dhikr-text';
+        txt.placeholder = T('customPh');
+        txt.setAttribute('aria-label', T('customAria'));
+        var num = document.createElement('input');
+        num.type = 'number';
+        num.id = 'custom-dhikr-count';
+        num.min = '1';
+        num.inputMode = 'numeric';
+        num.placeholder = T('customCountPh');
+        num.setAttribute('aria-label', T('customCountAria'));
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'custom-dhikr-add';
+        btn.textContent = T('add');
+        wrap.append(txt, num, btn);
+        $('dhikr-list').appendChild(wrap);
+
+        btn.addEventListener('click', function () {
+            var ar = (txt.value || '').trim();
+            if (!ar) { txt.focus(); return; }
+            var n = parseInt(num.value, 10);
+            if (!(n > 0)) n = 0;
+            var list = loadCustom();
+            list.push({ ar: ar, count: n });
+            saveCustom(list);
+            var idx = ADHKAR.length;
+            ADHKAR.push({ ar: ar, cat: 5, name: 'My dhikr', meaning: '', src: '', srcAr: '', custom: true, count: n });
+            var head = document.querySelector('#dhikr-list .cat-head[data-cat="5"]');
+            if (!head) {
+                head = document.createElement('div');
+                head.className = 'cat-head';
+                head.setAttribute('data-cat', '5');
+                head.textContent = CATS[5][lang];
+                $('dhikr-list').insertBefore(head, wrap);
+            }
+            var el = makeDhikrButton(ADHKAR[idx], idx);
+            $('dhikr-list').insertBefore(el, wrap);
+            txt.value = ''; num.value = '';
+            buzz('tap');
+        });
+    })();
+
     $('btn-dhikr').addEventListener('click', function () { rootEl.classList.add('sheet-open'); });
     $('sheet-backdrop').addEventListener('click', function () { rootEl.classList.remove('sheet-open'); });
 
@@ -1388,14 +1690,8 @@ window.__tgReady.then(function () { (function () {
     setInterval(rebaseNow, 30000);
 
     // keep screen awake while counting (best effort)
-    var wakeLock = null;
-    function reqWake() {
-        if (!wakeLock && navigator.wakeLock) {
-            navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {});
-        }
-    }
-    document.addEventListener('pointerdown', reqWake);
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reqWake(); });
+    // Screen sleep is left to the device (owner-approved): the page no longer
+    // holds a screen wake lock, so it can dim and lock like any other app.
 
 
     // ---- custom goal (from settings sheet) ----
@@ -1455,23 +1751,62 @@ window.__tgReady.then(function () { (function () {
     });
 })(); });
 </script>
-<script>
-// anonymous visit counter: a random id is kept on this device only; no personal data is sent or stored
-(function(){try{var k='misbaha_vid',d=null;try{d=localStorage.getItem(k);}catch(e){}if(!d){if(crypto.randomUUID){d=crypto.randomUUID();}else{var b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;var s=Array.from(b,function(x){return x.toString(16).padStart(2,'0');}).join('');d=s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20);}try{localStorage.setItem(k,d);}catch(e){}}var API=window.MISBAHA_REMINDERS_API||'https://misbaha-reminders.misbaha-daily.workers.dev';fetch(API+'/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({d:d})}).catch(function(){});}catch(e){}})();
-</script>
+    <div class="reset-confirm" id="reset-confirm" role="group" aria-labelledby="reset-confirm-q">
+        <span id="reset-confirm-q" data-i18n="resetQ">تصفير العداد؟</span>
+        <button type="button" class="rc-yes" id="reset-confirm-yes" data-i18n="resetYes">تصفير</button>
+        <button type="button" class="rc-no" id="reset-confirm-no" data-i18n="cancel">إلغاء</button>
+    </div>
+<script>window.MISBAHA_ASSETS="./";</script>
+<script src="./awrad.js?v=60" defer></script>
+<script src="./home.js?v=60" defer></script>
+<script src="./misbaha-data.js?v=1" defer></script>
+<script src="./groups.js?v=60" defer></script>
 <script>
 // reminders.js reads window.Telegram once at load, so it must wait for __tgReady.
 window.__tgReady.then(function () {
     var r = document.createElement('script');
     r.src = './reminders.js?v=2';
     document.body.appendChild(r);
+    var lr = document.createElement('script');
+    lr.src = './local-reminders.js?v=2';
+    document.body.appendChild(lr);
 });
 </script>
-<noscript><div class="noscript-box">مِسْبَحَة - مسبحة إلكترونية لعدّ التسبيح والاستغفار والأذكار. يحتاج الموقع إلى تفعيل JavaScript.<br><br>Misbaha is an online tasbih and dhikr counter in Arabic and English. It needs JavaScript enabled to work.</div></noscript>
 <script>
+// Friday reminders shortcut: opens the Friday section of the reminders panel.
+// Kept inline so the shortcut still works when a returning visitor's cached copy
+// of local-reminders.js predates it (the service worker refreshes on next load).
+(function () {
+  var btn = document.getElementById('btn-friday-reminders');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    if (window.MisbahaLocalReminders && window.MisbahaLocalReminders.openFriday) return;
+    var root = document.getElementById('root');
+    var sheet = document.getElementById('reminder-sheet');
+    if (!root || !sheet) return;
+    ['reminder-form', 'reminder-status', 'reminder-list', 'reminder-note'].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) n.style.display = 'none';
+    });
+    root.classList.add('reminder-open');
+    sheet.setAttribute('aria-hidden', 'false');
+    var h = document.getElementById('reminder-heading');
+    if (h) h.textContent = document.documentElement.lang === 'en' ? 'Prayer & Friday reminders' : 'تذكيرات الصلاة والجمعة';
+    var h4 = document.querySelector('#lr-section h4');
+    if (h4) sheet.scrollTop = Math.max(0, h4.offsetTop - 10);
+  });
+})();
+</script>
+<script>
+// anonymous visit counter: a random id is kept on this device only; no personal data is sent or stored
+(function(){try{var k='misbaha_vid',d=null;try{d=localStorage.getItem(k);}catch(e){}if(!d){if(crypto.randomUUID){d=crypto.randomUUID();}else{var b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;var s=Array.from(b,function(x){return x.toString(16).padStart(2,'0');}).join('');d=s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20);}try{localStorage.setItem(k,d);}catch(e){}}var API=window.MISBAHA_REMINDERS_API||'https://misbaha-reminders.misbaha-daily.workers.dev';fetch(API+'/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({d:d})}).catch(function(){});}catch(e){}})();
+</script>
+<script>
+// keep the existing service worker (network-first, offline fallback)
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});
 }
 </script>
+<noscript><div class="noscript-box">مِسْبَحَة - مسبحة إلكترونية لعدّ التسبيح والاستغفار والأذكار. يحتاج الموقع إلى تفعيل JavaScript.<br><br>Misbaha is an online tasbih and dhikr counter in Arabic and English. It needs JavaScript enabled to work.</div></noscript>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Misbaha service worker: network-first for everything (never serve a stale app),
 // cache is the offline fallback. Nothing off-origin is cached.
-var VERSION = 'misbaha-v2.0.1';
+var VERSION = 'misbaha-v2.1.0';
 var STATIC_CACHE = VERSION + '-static';
 var STATIC = [
   './',
@@ -24,7 +24,15 @@ var STATIC = [
   './fonts/Tajawal-700-latin.woff2',
   './fonts/Tajawal-800-arabic.woff2',
   './fonts/Tajawal-800-latin.woff2',
-  './reminders.js'
+  './reminders.js',
+  './local-reminders.js',
+  './home.css',
+  './home.js',
+  './awrad.css',
+  './awrad.js',
+  './groups.css',
+  './groups.js',
+  './misbaha-data.js'
 ];
 
 self.addEventListener('install', function (e) {

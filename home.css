@@ -1,0 +1,148 @@
+/* مِسْبَحَة — واجهة الدخول (v46): شبكة الأقسام + قائمة علوية
+   لا يحذف شيئاً: أزرار الرأس وصفوف القرآن والجمعة تبقى في الصفحة ومخفية بصرياً،
+   والقائمة تنقرها كما هي. لا تغيير في منطق العدّاد أو مشغّل القرآن. */
+
+/* الصفحة تصير قابلة للتمرير لأن الشبكة أضيفت تحت العدّاد */
+.misbaha .app { height: auto; min-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+
+/* الأزرار القديمة في الرأس: تبقى، وتُنقل وظائفها إلى القائمة */
+header #btn-stats, header #btn-share, header #btn-settings, header #btn-info { display: none; }
+/* قسم أورادي يُفتح من بطاقته: لا نكرر الزر في الرأس */
+header #btn-awrad { display: none; }
+
+/* صفّا القرآن والجمعة: وظيفتهما انتقلت إلى بطاقة القرآن وإلى القائمة */
+.quran-entry, .friday-entry { display: none; }
+
+/* زر القائمة في الرأس */
+#btn-menu { order: -1; }
+
+/* الشبكة */
+.home-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-top: 14px;
+}
+.home-card {
+    position: relative; appearance: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+    padding: 13px 12px 12px; border-radius: 16px;
+    border: 1px solid rgba(201, 162, 75, .24);
+    background: linear-gradient(160deg, rgba(201, 162, 75, .13), var(--card-bg));
+    color: var(--cream); font-family: inherit;
+    transition: transform .12s ease, border-color .18s ease;
+}
+.home-card:active { transform: scale(.98); }
+.home-card:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.home-card .hc-ico {
+    width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center;
+    background: rgba(201, 162, 75, .16); border: 1px solid rgba(201, 162, 75, .35);
+    color: var(--gold-hi);
+}
+.home-card .hc-ico svg { width: 25px; height: 25px; }
+.home-card b { font-size: 15px; font-weight: 700; color: var(--cream); }
+.home-card span { font-size: 11.5px; color: var(--cream-dim); line-height: 1.4; }
+.home-card.now { border-color: rgba(201, 162, 75, .6); box-shadow: 0 0 0 1px rgba(201, 162, 75, .18), 0 10px 24px rgba(0, 0, 0, .18); }
+.home-card .hc-tag {
+    position: absolute; top: 10px; inset-inline-end: 10px;
+    font-size: 10px; padding: 3px 7px; border-radius: 999px;
+    background: rgba(201, 162, 75, .18); color: var(--gold-hi);
+    border: 1px solid rgba(201, 162, 75, .4);
+}
+/* بطاقة غير جاهزة: ليست زراً، ولا توحي بأنها تعمل */
+.home-card.soon {
+    cursor: default; opacity: .72;
+    border-style: dashed;
+}
+.home-card.soon:active { transform: none; }
+
+/* الوضع الفاتح */
+.misbaha.light .home-card { background: linear-gradient(160deg, rgba(201, 162, 75, .16), rgba(255, 255, 255, .82)); }
+.misbaha.light .home-card .hc-ico { color: #8a6a24; background: rgba(169, 131, 44, .12); border-color: rgba(169, 131, 44, .35); }
+.misbaha.light .home-card .hc-tag { color: #7c621f; border-color: rgba(124, 98, 31, .35); background: rgba(201, 162, 75, .2); }
+
+/* صفحة القائمة */
+.home-menu {
+    position: fixed; inset: 0; z-index: 42;
+    background:
+        radial-gradient(1200px 800px at 50% -10%, var(--glow1) 0%, transparent 60%),
+        radial-gradient(900px 700px at 50% 115%, var(--glow2) 0%, transparent 55%),
+        var(--bg-deep);
+    display: flex; flex-direction: column;
+    padding: calc(10px + var(--safe-top)) 18px calc(12px + var(--safe-bottom));
+    box-sizing: border-box;
+    transform: translateY(103%); visibility: hidden;
+    transition: transform .3s cubic-bezier(.2, .8, .25, 1), visibility 0s linear .3s;
+}
+.misbaha.menu-open .home-menu { transform: translateY(0); visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .25, 1); }
+.home-menu .hm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.home-menu .hm-head h2 {
+    margin: 0; font-family: 'Amiri', serif; font-size: 24px; font-weight: 700;
+    color: var(--gold-hi); letter-spacing: .5px;
+}
+.home-menu .hm-body { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.hm-row {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    appearance: none; cursor: pointer; text-align: start;
+    padding: 14px 14px; border-radius: 14px;
+    border: 1px solid rgba(201, 162, 75, .2);
+    background: var(--btn-bg-soft); color: var(--cream); font-family: inherit;
+}
+.hm-row:active { transform: scale(.99); }
+.hm-row .hm-ico {
+    width: 40px; height: 40px; border-radius: 12px; flex: none;
+    display: grid; place-items: center;
+    background: rgba(201, 162, 75, .14); border: 1px solid rgba(201, 162, 75, .3); color: var(--gold-hi);
+}
+.hm-row .hm-ico svg { width: 21px; height: 21px; }
+.hm-row .hm-txt { flex: 1; min-width: 0; }
+.hm-row .hm-txt b { display: block; font-size: 15px; font-weight: 700; }
+.hm-row .hm-txt small { display: block; font-size: 11.5px; color: var(--cream-dim); margin-top: 2px; }
+.misbaha.light .hm-row .hm-ico { color: #8a6a24; background: rgba(169, 131, 44, .12); border-color: rgba(169, 131, 44, .35); }
+
+/* واجهة مضغوطة: كل الأقسام داخل المساحة المرئية الحقيقية على الهاتف
+   (شريط العنوان وأدوات المتصفح تأخذ نحو ١٨٠ بكسل من ٩٣٢) */
+.misbaha .app { padding-top: calc(6px + var(--safe-top)); }
+.dhikr-zone { margin-top: 8px; min-height: 0; }
+.dhikr-text { font-size: 23px; line-height: 1.3; }
+.dhikr-sub { font-size: 11px; line-height: 1.3; }
+.dhikr-sub { margin-top: 3px; }
+.targets { margin-top: 5px; }
+.brand .dot { width: 30px; height: 30px; }
+.brand h1 { font-size: 20px; }
+.chip { padding: 5px 10px; font-size: 12px; }
+.counter-wrap { margin: 8px 0 6px; }
+.counter { width: min(62vw, 25vh, 244px); }
+.count { font-size: clamp(46px, 15vw, 68px); }
+.pad .hint { font-size: 12.5px; margin-top: 2px; }
+.pad .rounds { font-size: 13px; min-height: 15px; }
+.pad .remaining { font-size: 11.5px; }
+.controls { gap: 36px; margin-bottom: 8px; }
+.controls .icon-btn { width: 40px; height: 40px; border-radius: 12px; }
+.controls .icon-btn svg { width: 19px; height: 19px; }
+.home-grid { margin-top: 4px; gap: 8px; }
+.home-build { text-align: center; font-size: 10.5px; letter-spacing: .3px; color: var(--cream-dim); opacity: .8; margin-top: 3px; }
+.home-card { padding: 6px 10px 5px; gap: 2px; }
+.home-card .hc-ico { width: 34px; height: 34px; border-radius: 11px; }
+.home-card .hc-ico svg { width: 19px; height: 19px; }
+.home-card b { font-size: 14px; }
+.home-card span { font-size: 11px; }
+
+/* iPhone 16 Pro Max وأي شاشة طويلة: كل الأقسام ظاهرة بلا تمرير */
+@media (min-height: 900px) {
+    .app { padding-bottom: calc(10px + var(--safe-bottom)); }
+    .home-grid { margin-top: 2px; gap: 9px; }
+    .home-card { padding: 8px 12px 7px; gap: 4px; }
+    .home-card .hc-ico { width: 40px; height: 40px; }
+}
+
+/* شاشات قصيرة: شبكة أصغر حتى يبقى العدّاد أول الشاشة */
+@media (max-height: 720px) {
+    .home-grid { gap: 8px; margin-top: 10px; }
+    .home-card { padding: 10px 10px 9px; }
+    .home-card .hc-ico { width: 38px; height: 38px; border-radius: 11px; }
+    .home-card .hc-ico svg { width: 19px; height: 19px; }
+    .home-card b { font-size: 14px; }
+}
+@media (max-width: 340px) {
+    .home-card b { font-size: 13.5px; }
+    .home-card span { font-size: 11px; }
+}
