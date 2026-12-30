@@ -59,7 +59,8 @@
       { id: 7,  ar: 'مشاري راشد العفاسي', en: 'Mishari Rashid al-Afasy', style: '', ids: { legacy: 7 } },
       { id: 10, ar: 'سعود الشريم', en: 'Sa`ud ash-Shuraym', style: '', ids: { legacy: 10 } },
       { id: 3,  ar: 'عبدالرحمن السديس', en: 'Abdur-Rahman as-Sudais', style: '', ids: { legacy: 3 } },
-      { id: 9,  ar: 'محمد صديق المنشاوي', en: 'Mohamed Siddiq al-Minshawi', style: 'Murattal', ids: { legacy: 9 } }
+      { id: 9,  ar: 'محمد صديق المنشاوي', en: 'Mohamed Siddiq al-Minshawi', style: 'Murattal', ids: { legacy: 9 } },
+      { id: 97, ar: 'ياسر الدوسري', en: 'Yasser ad-Dussary', style: '', ids: { legacy: 97 } }
     ]
   };
   if (window.MISBAHA_AUDIO_PROXY) REG.provider = 'proxy';

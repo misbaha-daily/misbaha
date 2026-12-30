@@ -51,7 +51,7 @@
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg>'
   };
 
-  var BUILD = 'v62';   // يُحدَّث مع كل بناء، ويظهر في أسفل الرئيسية
+  var BUILD = 'v63';   // يُحدَّث مع كل بناء، ويظهر في أسفل الرئيسية
   var rootEl = document.getElementById('root');
   var grid = null, menuPage = null, menuBtn = null, menuBody = null;
 
