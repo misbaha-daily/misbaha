@@ -13,7 +13,7 @@
     ar: {
       title: 'مجموعات الاستغفار', close: 'إغلاق', entry: 'مجموعات الاستغفار',
       tabGroup: 'مجموعتي', tabReq: 'طلبات الانضمام',
-      localNote: 'نسخة تجريبية: البيانات على هذا الجهاز فقط حتى تُفعّل قاعدة البيانات.',
+      localNote: 'تعذّر الاتصال بقاعدة البيانات الآن: البيانات على هذا الجهاز فقط حتى يعود الاتصال.',
       createH: 'أنشئ مجموعتك', nameL: 'اسم المجموعة', namePh: 'مثال: أصحاب المسجد',
       descL: 'وصف مختصر (اختياري)', goalL: 'الهدف اليومي للمجموعة', create: 'إنشاء المجموعة',
       joinH: 'انضم إلى مجموعة', joinSub: 'افتح رابط الدعوة من صديقك، أو الصق الرمز هنا.',
@@ -44,15 +44,15 @@
       addedToday: ' أضاف ', addedTodayTail: ' استغفارًا اليوم', startedToday: ' بدأ مشاركته اليوم',
       moreH: 'الأعضاء والنشاط والترتيب', localShort: 'متصل · البيانات مشتركة مع أعضاء المجموعة',
       exportData: 'تصدير بيانات المجموعة (JSON)', exportDone: 'تم تنزيل نسخة من بيانات المجموعة.', exportFail: 'تعذّر التصدير، تأكد من الاتصال.',
-      noGroup: 'لست في مجموعة بعد.', left: 'بقي', membersMax: 'حتى 10 أعضاء في النسخة التجريبية',
+      noGroup: 'لست في مجموعة بعد.', left: 'بقي', membersMax: 'شارك رمز الدعوة مع من تحب',
       joinViaLink: 'دعوة للانضمام إلى', already: 'أنت عضو بالفعل.', refresh: 'تحديث',
-      localJoin: 'هذا رابط دعوة. النسخة التجريبية تحفظ البيانات على جهاز واحد فقط، فطلب الانضمام من جهاز صديق يعمل بعد ربط قاعدة البيانات. تقدر تجرّب التدفق كامل على هذا الجهاز.',
+      localJoin: 'هذا رابط دعوة. لا يمكن الوصول إلى قاعدة البيانات الآن، فطلب الانضمام سيُرسل بعد عودة الاتصال.',
       demoFlow: 'جرّب التدفق على هذا الجهاز', demoName: 'صديق (تجريبي)', demoAdded: 'وصل طلب تجريبي — اقبله من «طلبات الانضمام».'
     },
     en: {
       title: 'Istighfar groups', close: 'Close', entry: 'Istighfar groups',
       tabGroup: 'My group', tabReq: 'Join requests',
-      localNote: 'Preview build: data stays on this device until the database is connected.',
+      localNote: 'The database is unreachable right now: data stays on this device until the connection is back.',
       createH: 'Create your group', nameL: 'Group name', namePh: 'e.g. Masjid friends',
       descL: 'Short description (optional)', goalL: 'Daily group goal', create: 'Create group',
       joinH: 'Join a group', joinSub: 'Open your friend’s invite link, or paste the code here.',
@@ -83,9 +83,9 @@
       addedToday: ' added ', addedTodayTail: ' istighfar today', startedToday: ' started today',
       moreH: 'Members, activity and ranking', localShort: 'Live · shared with your group',
       exportData: 'Export group data (JSON)', exportDone: 'A copy of the group data was downloaded.', exportFail: 'Export failed — check the connection.',
-      noGroup: 'You are not in a group yet.', left: 'left', membersMax: 'Up to 10 members in this preview',
+      noGroup: 'You are not in a group yet.', left: 'left', membersMax: 'Share the invite code with whoever you like',
       joinViaLink: 'Invitation to join', already: 'You are already a member.', refresh: 'Refresh',
-      localJoin: 'This is an invite link. The preview stores data on one device only, so a friend’s request works once the database is connected. You can still try the full flow on this device.',
+      localJoin: 'This is an invite link. The database is unreachable right now, so the join request is sent once the connection is back.',
       demoFlow: 'Try the flow on this device', demoName: 'Friend (demo)', demoAdded: 'A demo request arrived — accept it from Join requests.'
     }
   };
@@ -300,7 +300,8 @@
     if (!g && tab === 'req') tab = 'group';
     bodyEl.textContent = '';
     bodyEl.scrollTop = 0;
-    if (tab === 'req' || !myGroup()) bodyEl.appendChild(el('div', 'aw-sub gr-local', T('localNote')));
+    var R0 = window.MisbahaRemote; var remoteOk = !!(R0 && R0.available && R0.available());
+    if (!remoteOk && (tab === 'req' || !myGroup())) bodyEl.appendChild(el('div', 'aw-sub gr-local', T('localNote')));
     if (notice) { bodyEl.appendChild(el('div', 'aw-msg', notice)); notice = ''; }
     if (tab === 'req' && g) renderRequests(g);
     else if (g) renderGroup(g);
@@ -402,7 +403,7 @@
       bodyEl.appendChild(el('h3', 'aw-h', T('joinViaLink') + ' ' + g.name));
       bodyEl.appendChild(el('div', 'aw-sub', T('already')));
       bodyEl.appendChild(el('div', 'aw-sub', T('localJoin')));
-      bodyEl.appendChild(btn(T('demoFlow'), '', function () {
+      if (!(window.MisbahaRemote && window.MisbahaRemote.available && window.MisbahaRemote.available())) bodyEl.appendChild(btn(T('demoFlow'), '', function () {
         var d = read();
         d.members.push({ id: 'm' + Date.now().toString(36), groupId: g.id, deviceId: 'demo' + Date.now().toString(36), name: T('demoName'), status: 'pending', at: Date.now() });
         save(d);
