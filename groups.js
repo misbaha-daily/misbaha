@@ -859,7 +859,8 @@
     bodyEl.appendChild(el('h3', 'aw-h', T('requests') + ' (' + reqs.length + ')'));
     if (!reqs.length) {
       bodyEl.appendChild(el('div', 'aw-sub', T('noReq')));
-      bodyEl.appendChild(btn(T('demoFlow'), '', function () {
+      var Rq = window.MisbahaRemote;
+      if (!(Rq && Rq.available && Rq.available())) bodyEl.appendChild(btn(T('demoFlow'), '', function () {
         var d = read();
         d.members.push({ id: 'm' + Date.now().toString(36), groupId: g.id, deviceId: 'demo' + Date.now().toString(36), name: T('demoName'), status: 'pending', at: Date.now() });
         save(d); notice = T('demoAdded'); render();
