@@ -1,0 +1,87 @@
+/* مِسْبَحَة — شرح متحرك للزيارة الأولى (خفيف: CSS + JS فقط) */
+.mbt {
+  position: fixed; inset: 0; z-index: 90;
+  display: none; place-items: center; padding: 16px;
+  background: rgba(4, 12, 16, .74);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.mbt.on { display: grid; animation: mbt-fade .22s ease; }
+@keyframes mbt-fade { from { opacity: 0 } to { opacity: 1 } }
+
+.mbt-card {
+  width: min(360px, 100%); max-height: 88vh; overflow: auto;
+  background-color: var(--bg-card, #102b33);
+  background-image: linear-gradient(165deg, rgba(201,162,75,.12), rgba(201,162,75,0) 62%);
+  border: 1px solid rgba(201,162,75,.34); border-radius: 20px;
+  box-shadow: 0 18px 44px rgba(0,0,0,.42);
+  padding: 16px 16px 12px; text-align: center;
+  animation: mbt-rise .26s cubic-bezier(.2,.8,.3,1) both;
+}
+@keyframes mbt-rise { from { transform: translateY(14px) scale(.97); opacity: 0 } to { transform: none; opacity: 1 } }
+
+.mbt-stage { height: 128px; display: grid; place-items: center; margin-bottom: 8px; }
+.mbt-title { font-family: 'Amiri', serif; font-size: 22px; font-weight: 700; color: var(--gold-hi, #f0d78c); margin: 0 0 6px; }
+.mbt-text { font-size: 14px; line-height: 1.85; color: var(--cream, #f3ead3); margin: 0 4px 12px; }
+.mbt-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 12px; }
+.mbt-dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(201,162,75,.28); transition: width .2s ease, background .2s ease; }
+.mbt-dots i.on { width: 18px; background: var(--gold-hi, #f0d78c); }
+.mbt-actions { display: flex; gap: 10px; align-items: center; }
+.mbt-next {
+  flex: 1; appearance: none; cursor: pointer; border: 1px solid rgba(201,162,75,.5);
+  background: linear-gradient(180deg, rgba(201,162,75,.26), rgba(201,162,75,.14));
+  color: var(--cream, #f3ead3); font: inherit; font-size: 14px; font-weight: 700;
+  padding: 11px 14px; border-radius: 13px;
+}
+.mbt-next:active { transform: scale(.985); }
+.mbt-skip {
+  appearance: none; cursor: pointer; border: 0; background: transparent;
+  color: var(--cream-dim, rgba(243,234,211,.55)); font: inherit; font-size: 12.5px; padding: 10px 6px;
+}
+
+/* step 1: ring + count */
+.mbt-ring { position: relative; width: 104px; height: 104px; }
+.mbt-ring svg { width: 104px; height: 104px; transform: rotate(-90deg); }
+.mbt-ring .trk { fill: none; stroke: rgba(201,162,75,.18); stroke-width: 7; }
+.mbt-ring .arc { fill: none; stroke: var(--gold-hi, #f0d78c); stroke-width: 7; stroke-linecap: round;
+  stroke-dasharray: 289; stroke-dashoffset: 289; animation: mbt-arc 2.4s ease-out forwards; }
+@keyframes mbt-arc { to { stroke-dashoffset: 96 } }
+.mbt-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; color: var(--cream, #f3ead3); font-weight: 700; }
+
+/* step 2: awrad rows */
+.mbt-rows { width: 100%; max-width: 250px; display: grid; gap: 8px; }
+.mbt-rows div { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px;
+  border: 1px solid rgba(201,162,75,.22); background: rgba(201,162,75,.07);
+  font-size: 12px; color: var(--cream, #f3ead3); opacity: 0; animation: mbt-in .4s ease forwards; }
+.mbt-rows div:nth-child(1) { animation-delay: .15s }
+.mbt-rows div:nth-child(2) { animation-delay: .5s }
+.mbt-rows div:nth-child(3) { animation-delay: .85s }
+.mbt-rows div span { margin-inline-start: auto; color: var(--gold-hi, #f0d78c); }
+@keyframes mbt-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+
+/* step 3: group chips + total */
+.mbt-group { display: grid; gap: 10px; justify-items: center; }
+.mbt-chips { display: flex; gap: 8px; }
+.mbt-chips i { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+  border: 1px solid rgba(201,162,75,.35); background: rgba(201,162,75,.14); color: var(--gold-hi, #f0d78c);
+  font-style: normal; font-size: 13px; font-weight: 700; animation: mbt-pop .45s ease both; }
+.mbt-chips i:nth-child(2) { animation-delay: .35s }
+.mbt-chips i:nth-child(3) { animation-delay: .7s }
+@keyframes mbt-pop { from { opacity: 0; transform: scale(.7) } to { opacity: 1; transform: none } }
+.mbt-total { font-size: 26px; font-weight: 700; color: var(--cream, #f3ead3); }
+.mbt-total small { display: block; font-size: 11px; font-weight: 400; color: var(--cream-dim, rgba(243,234,211,.55)); margin-top: 2px; }
+
+/* step 4: play + wave */
+.mbt-play { display: grid; gap: 10px; justify-items: center; }
+.mbt-play i { width: 54px; height: 54px; border-radius: 99px; display: grid; place-items: center;
+  border: 1px solid rgba(201,162,75,.45); background: rgba(201,162,75,.16); color: var(--gold-hi, #f0d78c); font-style: normal; font-size: 20px;
+  animation: mbt-pulse 1.8s ease-in-out infinite; }
+@keyframes mbt-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(201,162,75,.28) } 50% { box-shadow: 0 0 0 12px rgba(201,162,75,0) } }
+.mbt-wave { display: flex; gap: 3px; align-items: flex-end; height: 26px; }
+.mbt-wave b { width: 3px; border-radius: 2px; background: var(--gold, #c9a24b); animation: mbt-wave 1s ease-in-out infinite; }
+@keyframes mbt-wave { 0%,100% { height: 6px } 50% { height: 24px } }
+.mbt-wave b:nth-child(2n) { animation-delay: .18s }
+.mbt-wave b:nth-child(3n) { animation-delay: .34s }
+@media (prefers-reduced-motion: reduce) {
+  .mbt-card, .mbt-rows div, .mbt-chips i, .mbt-play i, .mbt-wave b { animation: none !important; opacity: 1 !important; }
+  .mbt-ring .arc { animation: none; stroke-dashoffset: 96; }
+}
