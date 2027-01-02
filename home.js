@@ -51,7 +51,7 @@
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg>'
   };
 
-  var BUILD = 'v63';   // يُحدَّث مع كل بناء، ويظهر في أسفل الرئيسية
+  var BUILD = 'v64';   // يُحدَّث مع كل بناء، ويظهر في أسفل الرئيسية
   var rootEl = document.getElementById('root');
   var grid = null, menuPage = null, menuBtn = null, menuBody = null;
 
@@ -93,8 +93,7 @@
       now: true,
       onClick: function () { click('btn-stats'); }
     }));
-    // القرآن لم يُنقل بعد (ينتظر مصدر التلاوات الرسمي): البطاقة تظهر فقط عند وجود القسم
-    if (document.getElementById('btn-quran')) grid.appendChild(card('quran', T('m2'), T('m2s'), { onClick: function () { click('btn-quran'); } }));
+    grid.appendChild(card('quran', T('m2'), T('m2s'), { onClick: function () { click('btn-quran'); } }));
     grid.appendChild(card('awrad', T('m3'), T('m3s'), {
       onClick: function () {
         if (window.MisbahaAwrad && window.MisbahaAwrad.show) { window.MisbahaAwrad.show(); return; }
@@ -184,6 +183,14 @@
       if (window.MisbahaLocalReminders && window.MisbahaLocalReminders.openFriday) window.MisbahaLocalReminders.openFriday();
       else click('btn-friday-reminders');
     }));
+    menuBody.appendChild(menuRow('info',
+      document.documentElement.lang === 'en' ? 'How the site works' : 'كيف يعمل الموقع',
+      document.documentElement.lang === 'en' ? 'A quick 4-step guide' : 'شرح سريع في 4 خطوات',
+      function () { closeMenu(); if (window.MisbahaTour) window.MisbahaTour.start(true); }));
+    menuBody.appendChild(menuRow('info',
+      document.documentElement.lang === 'en' ? 'Questions about istighfar' : 'أسئلة عن الاستغفار',
+      document.documentElement.lang === 'en' ? 'Answers with their sources' : 'أجوبة مختصرة بمصادرها',
+      function () { closeMenu(); if (window.MisbahaQA) window.MisbahaQA.open(); }));
     menuBody.appendChild(menuRow('share', T('share'), T('shareS'), function () { closeMenu(); click('btn-share'); }));
     menuBody.appendChild(menuRow('info', T('about'), T('aboutS'), function () { closeMenu(); click('btn-info'); }));
   }
