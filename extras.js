@@ -292,6 +292,39 @@
     }, 3000);
   }
 
+
+  // ---------- ٧: ملاءمة كل المحتوى في المساحة المرئية الحقيقية ----------
+  // ‏iOS داخل المتصفح: 100vh أكبر من المساحة الظاهرة فعلاً (شريط العنوان والأدوات)،
+  // فنقيس آخر عنصر في الصفحة ونصغّر الحلقة حتى يدخل كل شي بدون قطع.
+  function fitScreen() {
+    var root = document.getElementById('root') || document.documentElement;
+    var app = document.querySelector('.app');
+    var c = document.getElementById('counter');
+    if (!app || !c) return;
+    var vv = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 0;
+    var narrow = (window.innerWidth || 0) <= 520;
+    var target = (narrow ? Math.min(vv || 9999, 745) : (vv || 9999)) - 2;
+    if (!target || target < 300) return;
+    root.classList.remove('mbx-tight');
+    document.documentElement.style.removeProperty('--ring');
+    var size = Math.round(c.getBoundingClientRect().width) || 200;
+    var guard = 0;
+    function bottom() {
+      var b = document.getElementById('home-build') || app.lastElementChild;
+      return b ? b.getBoundingClientRect().bottom : app.scrollHeight;
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+    while (bottom() > target && size > 150 && guard++ < 60) {
+      size -= 4;
+      document.documentElement.style.setProperty('--ring', size + 'px');
+    }
+    if (bottom() > target) root.classList.add('mbx-tight');
+    while (bottom() > target && size > 120 && guard++ < 90) {
+      size -= 4;
+      document.documentElement.style.setProperty('--ring', size + 'px');
+    }
+  }
+
   function boot() {
     buildCounterBits();
     buildBeads();
@@ -317,8 +350,14 @@
       buildAuto();
       if (document.querySelector('#stats-page[aria-hidden="false"]')) refreshStats();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+    setTimeout(fitScreen, 60);
     setInterval(function () { if (document.querySelector('#stats-page[aria-hidden="false"]')) refreshStats(); }, 4000);
     setInterval(refresh, 15000);
+    fitScreen();
+    [120, 600, 1500].forEach(function (d) { setTimeout(fitScreen, d); });
+    window.addEventListener('resize', fitScreen);
+    window.addEventListener('orientationchange', function () { setTimeout(fitScreen, 250); });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitScreen);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 400); });
