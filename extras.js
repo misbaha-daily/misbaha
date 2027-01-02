@@ -295,34 +295,40 @@
 
   // ---------- ٧: ملاءمة كل المحتوى في المساحة المرئية الحقيقية ----------
   // ‏iOS داخل المتصفح: 100vh أكبر من المساحة الظاهرة فعلاً (شريط العنوان والأدوات)،
-  // فنقيس آخر عنصر في الصفحة ونصغّر الحلقة حتى يدخل كل شي بدون قطع.
+  // فالصفحة تُبنى على ١٠٠٪ من الـviewport بينما الجزء الظاهر أصغر — فتُقطع البطاقات.
+  // الحل: ارتفاع الصفحة يُضبط على مساحة مرئية معقولة، وتصغر الحلقة حتى يدخل كل شي.
   function fitScreen() {
     var root = document.getElementById('root') || document.documentElement;
     var app = document.querySelector('.app');
     var c = document.getElementById('counter');
+    var wrap = document.querySelector('.counter-wrap');
     if (!app || !c) return;
     var vv = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 0;
     var narrow = (window.innerWidth || 0) <= 520;
-    var target = (narrow ? Math.min(vv || 9999, 745) : (vv || 9999)) - 2;
+    var target = narrow ? Math.min(vv || 9999, 745) : (vv || 9999);
     if (!target || target < 300) return;
+    document.documentElement.style.setProperty('--fit-h', target + 'px');
     root.classList.remove('mbx-tight');
     document.documentElement.style.removeProperty('--ring');
-    var size = Math.round(c.getBoundingClientRect().width) || 200;
-    var guard = 0;
+    if (wrap) wrap.style.flex = '0 0 auto';
     function bottom() {
       var b = document.getElementById('home-build') || app.lastElementChild;
       return b ? b.getBoundingClientRect().bottom : app.scrollHeight;
     }
     try { window.scrollTo(0, 0); } catch (e) {}
-    while (bottom() > target && size > 150 && guard++ < 60) {
+    var size = Math.min(Math.round(c.getBoundingClientRect().width) || 200, Math.round(target * 0.26));
+    document.documentElement.style.setProperty('--ring', size + 'px');
+    var guard = 0;
+    while (bottom() > target && size > 140 && guard++ < 40) {
       size -= 4;
       document.documentElement.style.setProperty('--ring', size + 'px');
     }
     if (bottom() > target) root.classList.add('mbx-tight');
-    while (bottom() > target && size > 120 && guard++ < 90) {
+    while (bottom() > target && size > 116 && guard++ < 80) {
       size -= 4;
       document.documentElement.style.setProperty('--ring', size + 'px');
     }
+    if (wrap) wrap.style.flex = '';
   }
 
   function boot() {
