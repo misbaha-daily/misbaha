@@ -161,6 +161,7 @@
 
 /* ===== ملاءمة الشاشة المرئية الحقيقية (أعلى أولوية من home.css) ===== */
 .misbaha .counter { width: var(--ring, min(62vw, 25vh, 244px)); }
+.misbaha .app { height: var(--fit-h, 100%); }
 .misbaha.mbx-tight .count { font-size: clamp(40px, 13vw, 56px); }
 .misbaha.mbx-tight .mbx-caption { font-size: 12.5px; margin-top: 5px; }
 .misbaha.mbx-tight .controls { gap: 26px; margin-bottom: 6px; }
