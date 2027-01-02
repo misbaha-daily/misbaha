@@ -329,6 +329,7 @@
       document.documentElement.style.setProperty('--ring', size + 'px');
     }
     if (wrap) wrap.style.flex = '';
+    layoutBeads();
   }
 
   function boot() {
